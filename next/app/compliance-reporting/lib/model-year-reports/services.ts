@@ -43,6 +43,14 @@ import { AdjustmentPayload, NvValues } from "./actions";
 import { getObjectAsBuffer } from "@/app/lib/services/s3";
 import { getModelYearEnumsToStringsMap } from "@/app/lib/utils/enumMaps";
 import { getCaRecordOnOrBeforeCd } from "@/app/zev-unit-activities/lib/credit-applications/utilsServer";
+import { getZevAndIceCounts, parseMyr } from "./utils";
+
+export const getReportZevAndIceCounts = async (objectName: string) => {
+  const buffer = await getObjectAsBuffer(objectName);
+  const workbook = new Excel.Workbook();
+  await workbook.xlsx.load(buffer);
+  return getZevAndIceCounts(parseMyr(workbook).zevAndIceCounts);
+};
 
 export const getSupplierDetails = async (organizationId: number) => {
   const organization = await prisma.organization.findUniqueOrThrow({
