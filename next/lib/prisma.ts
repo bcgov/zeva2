@@ -4,7 +4,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL,
   ssl:
-    process.env.DATABASE_SSL_ENABLED === "true"
+    process.env.NODE_ENV === "production"
       ? { rejectUnauthorized: false }
       : undefined,
 });
