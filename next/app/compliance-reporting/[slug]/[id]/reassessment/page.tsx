@@ -5,7 +5,10 @@ import {
   getSupplementaryReport,
 } from "@/app/compliance-reporting/lib/model-year-reports/data";
 import { ModelYearReportStatus, Role } from "@/prisma/generated/enums";
-import { getDataForReassessment } from "@/app/compliance-reporting/lib/model-year-reports/services";
+import {
+  getDataForReassessment,
+  getReportZevAndIceCounts,
+} from "@/app/compliance-reporting/lib/model-year-reports/services";
 
 const Page = async (props: {
   params: Promise<{ slug: string; id: string }>;
@@ -56,6 +59,9 @@ const Page = async (props: {
         </h1>
         <AssessmentForm
           type="legacyNewSuppReassessment"
+          initialZevAndIceCounts={await getReportZevAndIceCounts(
+            report.objectName,
+          )}
           suppId={id}
           orgName={report.organization.name}
           modelYear={report.modelYear}
