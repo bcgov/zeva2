@@ -98,6 +98,7 @@ type NonLegacySavedReassessmentProps = {
 };
 
 type LegacyNewSuppReassessmentProps = {
+  initialZevAndIceCounts: ZevAndIceCounts;
   type: "legacyNewSuppReassessment";
   suppId: number;
   orgName: string;
@@ -106,6 +107,7 @@ type LegacyNewSuppReassessmentProps = {
 };
 
 type NonLegacyNewSuppReassessmentProps = {
+  initialZevAndIceCounts: ZevAndIceCounts;
   type: "nonLegacyNewSuppReassessment";
   suppId: number;
   orgName: string;
@@ -156,7 +158,12 @@ export const AssessmentForm = (
   const [orgName, setOrgName] = useState<string>();
   const [reassessmentId, setReassessmentId] = useState<number>();
   const [suppId, setSuppId] = useState<number>();
-  const [zevAndIceCounts, setZevAndIceCounts] = useState<ZevAndIceCounts>({});
+  const [zevAndIceCounts, setZevAndIceCounts] = useState<ZevAndIceCounts>(() =>
+    props.type === "legacyNewSuppReassessment" ||
+    props.type === "nonLegacyNewSuppReassessment"
+      ? props.initialZevAndIceCounts
+      : {},
+  );
   const [zevClassOrder, setZevClassOrder] = useState<ZevClass[]>([
     ZevClass.UNSPECIFIED,
     ZevClass.B,
