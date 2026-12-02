@@ -3,8 +3,7 @@ import { getUserInfo } from "@/auth";
 import { AssessmentForm } from "@/app/compliance-reporting/lib/model-year-reports/components/AssessmentForm";
 import { getSupplementaryReport } from "@/app/compliance-reporting/lib/model-year-reports/data";
 import { ModelYearReportStatus } from "@/prisma/generated/enums";
-
-import { getReportZevAndIceCounts } from "@/app/compliance-reporting/lib/model-year-reports/services";
+import { getPresignedGetObjectUrl } from "@/app/lib/services/s3";
 
 const Page = async (props: {
   params: Promise<{ id: string; supplementaryId: string }>;
@@ -30,12 +29,12 @@ const Page = async (props: {
       </h1>
       <AssessmentForm
         type="nonLegacyNewSuppReassessment"
-        initialZevAndIceCounts={await getReportZevAndIceCounts(supp.objectName)}
         suppId={suppId}
         orgName={supp.organization.name}
         orgId={supp.organizationId}
         myrId={myrId}
         modelYear={supp.modelYear}
+        url={await getPresignedGetObjectUrl(supp.objectName)}
       />
     </div>
   );

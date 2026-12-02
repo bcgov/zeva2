@@ -1,15 +1,16 @@
 import { prisma } from "@/lib/prisma";
 import { ReassessmentStatus, Role } from "@/prisma/generated/enums";
-import { ReassessmentWhereInput } from "@/prisma/generated/models";
+import {
+  ReassessmentWhereInput,
+  ReassessmentWhereUniqueInput,
+} from "@/prisma/generated/models";
 import { LegacyReassessment } from "./constants";
 
 export const getLegacyReassessments = async (
   userIsGov: boolean,
   userOrgId: number,
   userRoles: Role[],
-): Promise<
-  LegacyReassessment[]
-> => {
+): Promise<LegacyReassessment[]> => {
   const whereClause: ReassessmentWhereInput = {
     modelYearReportId: null,
   };
@@ -36,5 +37,38 @@ export const getLegacyReassessments = async (
       },
     },
     orderBy: { id: "asc" },
+  });
+};
+
+export const getLegacyReassessment = async (
+  reassessmentId: number,
+  userIsGov: boolean,
+  userOrgId: number,
+  userRoles: Role[],
+) => {
+  const whereClause: ReassessmentWhereUniqueInput = {
+    id: reassessmentId,
+  };
+  if (userIsGov && userRoles.includes(Role.DIRECTOR)) {
+    whereClause.status = {
+      notIn: [ReassessmentStatus.DRAFT, ReassessmentStatus.RETURNED_TO_ANALYST],
+    };
+  } else if (!userIsGov) {
+    whereClause.organizationId = userOrgId;
+    whereClause.status = ReassessmentStatus.ISSUED;
+  }
+  return await prisma.reassessment.findUnique({
+    where: whereClause,
+    select: {
+      organizationId: true,
+      status: true,
+      modelYear: true,
+      objectName: true,
+      organization: {
+        select: {
+          name: true,
+        },
+      },
+    },
   });
 };

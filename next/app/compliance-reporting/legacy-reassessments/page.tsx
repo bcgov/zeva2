@@ -13,7 +13,11 @@ const Page = async () => {
   if (userIsGov && userRoles.includes(Role.ZEVA_IDIR_USER)) {
     canSubmitReassessment = true;
   }
-  const reassessments = await getLegacyReassessments(userIsGov, userOrgId, userRoles);
+  const reassessments = await getLegacyReassessments(
+    userIsGov,
+    userOrgId,
+    userRoles,
+  );
   const serializedReassessments = getSerializedLegacyReassessments(
     reassessments,
     userIsGov,

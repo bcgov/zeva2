@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import { LoadingSkeleton } from "@/app/lib/components/skeletons";
-import { EditPage as LegacyReassessmentsPage } from "@/app/compliance-reporting/lib/legacy-reassessments/components/EditPage";
 import { EditPage as LegacySupplementariesPage } from "@/app/compliance-reporting/lib/legacy-supplementaries/components/EditPage";
 import { EditPage as MyrPage } from "@/app/compliance-reporting/lib/model-year-reports/components/EditPage";
 
@@ -13,9 +12,6 @@ const Page = async (props: {
 
   let editPage;
   switch (slug) {
-    case "legacy-reassessments":
-      editPage = <LegacyReassessmentsPage id={id} />;
-      break;
     case "legacy-supplementaries":
       editPage = <LegacySupplementariesPage id={id} />;
       break;

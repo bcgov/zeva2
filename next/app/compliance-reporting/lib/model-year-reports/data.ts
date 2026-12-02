@@ -1,7 +1,6 @@
 import { getUserInfo } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import {
-  ModelYear,
   ModelYearReportStatus,
   ReassessmentStatus,
   Role,
@@ -343,6 +342,63 @@ export const getAssessment = async (myrId: number) => {
     },
   });
   return assessment;
+};
+
+export const getReassessment = async (reassessmentId: number) => {
+  const { userIsGov, userOrgId, userRoles } = await getUserInfo();
+  const whereClause: ReassessmentWhereUniqueInput = {
+    id: reassessmentId,
+  };
+  if (userIsGov && userRoles.includes(Role.DIRECTOR)) {
+    whereClause.status = {
+      notIn: [ReassessmentStatus.DRAFT, ReassessmentStatus.RETURNED_TO_ANALYST],
+    };
+  } else if (!userIsGov) {
+    whereClause.organizationId = userOrgId;
+    whereClause.status = ReassessmentStatus.ISSUED;
+  }
+  return await prisma.reassessment.findUnique({
+    where: whereClause,
+    include: {
+      organization: {
+        select: {
+          name: true,
+        },
+      },
+    },
+  });
+};
+
+export const getReassessmentHistory = async (reassessmentId: number) => {
+  const { userIsGov, userOrgId } = await getUserInfo();
+  const whereClause: ReassessmentHistoryWhereInput = {
+    reassessmentId,
+  };
+  if (!userIsGov) {
+    whereClause.reassessment = {
+      organizationId: userOrgId,
+    };
+    whereClause.userAction = ReassessmentStatus.ISSUED;
+  }
+  return await prisma.reassessmentHistory.findMany({
+    where: whereClause,
+    include: {
+      user: {
+        select: {
+          firstName: true,
+          lastName: true,
+          organization: {
+            select: {
+              isGovernment: true,
+            },
+          },
+        },
+      },
+    },
+    orderBy: {
+      timestamp: "asc",
+    },
+  });
 };
 
 export const getReassessments = async (myrId: number) => {
