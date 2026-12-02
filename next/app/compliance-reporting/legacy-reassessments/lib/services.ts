@@ -1,13 +1,15 @@
-import { getUserInfo } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { ReassessmentStatus, Role } from "@/prisma/generated/enums";
 import { ReassessmentWhereInput } from "@/prisma/generated/models";
 import { LegacyReassessment } from "./constants";
 
-export const getLegacyReassessments = async (): Promise<
+export const getLegacyReassessments = async (
+  userIsGov: boolean,
+  userOrgId: number,
+  userRoles: Role[],
+): Promise<
   LegacyReassessment[]
 > => {
-  const { userIsGov, userOrgId, userRoles } = await getUserInfo();
   const whereClause: ReassessmentWhereInput = {
     modelYearReportId: null,
   };
