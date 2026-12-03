@@ -281,6 +281,10 @@ export const LegacyReassessmentForm = (props: NewProps | SavedProps) => {
           zevClassOrder={zevClassOrder}
           setZevClassOrder={setZevClassOrder}
           disabled={isPending}
+          balance={{
+            orgId,
+            complianceYear: modelYear,
+          }}
         />
       )}
       <div className="flex flex-row p-2 bg-gray-50 justify-between">

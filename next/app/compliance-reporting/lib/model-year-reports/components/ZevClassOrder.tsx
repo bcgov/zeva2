@@ -11,14 +11,17 @@ import {
 import { ModelYear, VehicleClass, ZevClass } from "@/prisma/generated/enums";
 import { nvMap, zevClassChoiceMap } from "../constants";
 import { getZevClassEnumsToStringsMap } from "@/app/lib/utils/enumMaps";
-import { getReportableBalanceABUForSupplierUser } from "@/app/zev-unit-activities/lib/zev-unit-transactions/actions";
+import { getReportableBalanceABUByCy } from "@/app/zev-unit-activities/lib/zev-unit-transactions/actions";
 
 export const ZevClassOrder = (props: {
   modelYear: ModelYear;
   zevClassOrder: ZevClass[];
   disabled: boolean;
   setZevClassOrder?: Dispatch<SetStateAction<ZevClass[]>>;
-  showBalance?: boolean;
+  balance?: {
+    complianceYear: ModelYear;
+    orgId?: number;
+  };
 }) => {
   const zevClassChoices = useMemo(() => {
     return zevClassChoiceMap[props.modelYear];
@@ -45,15 +48,18 @@ export const ZevClassOrder = (props: {
   useEffect(() => {
     const getAndSetBalance = async () => {
       if (
-        props.showBalance &&
+        props.balance &&
         nvMap[props.modelYear]?.includes(VehicleClass.REPORTABLE)
       ) {
-        const balance = await getReportableBalanceABUForSupplierUser();
+        const balance = await getReportableBalanceABUByCy(
+          props.balance.complianceYear,
+          props.balance.orgId,
+        );
         setBalance(balance.credits);
       }
     };
     getAndSetBalance();
-  }, [props.showBalance, props.modelYear]);
+  }, [props.balance, props.modelYear]);
 
   const handleSelect = useCallback(
     (zevClass: ZevClass) => {
