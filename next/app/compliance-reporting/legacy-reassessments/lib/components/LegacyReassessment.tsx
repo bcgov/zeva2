@@ -24,9 +24,9 @@ export const LegacyReassessment = (props: {
   const prevCdString = getIsoYmdString(prevCd);
   return (
     <div className="flex flex-col gap-4">
-      <div className="p-5 grid grid-cols-2 gap-x-6">
+      <div className="grid grid-cols-2 gap-x-6">
         <LegacyReassessmentSupplierInformation
-          supplierName=""
+          supplierName={props.supplierName}
           modelYear={props.modelYear}
           classification={props.assessment.details.classification}
         />

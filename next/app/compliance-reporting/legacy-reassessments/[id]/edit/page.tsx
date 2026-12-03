@@ -4,13 +4,16 @@ import { getLegacyReassessment } from "../../lib/services";
 import { getUserInfo } from "@/auth";
 import { ReassessmentStatus } from "@/prisma/generated/enums";
 import { getOrgsMap } from "@/app/lib/data/orgs";
+import { Breadcrumbs } from "@/app/lib/components";
+import { Routes } from "@/app/lib/constants";
 
-const Page = async (props: { id: string }) => {
+const Page = async (props: { params: Promise<{ id: string }> }) => {
   const { userIsGov, userOrgId, userRoles } = await getUserInfo();
   if (!userIsGov) {
     return null;
   }
-  const reassessmentId = Number.parseInt(props.id, 10);
+  const args = await props.params;
+  const reassessmentId = Number.parseInt(args.id, 10);
   const [orgsMap, reassessment] = await Promise.all([
     getOrgsMap(null, true),
     getLegacyReassessment(reassessmentId, userIsGov, userOrgId, userRoles),
@@ -24,6 +27,16 @@ const Page = async (props: { id: string }) => {
   }
   return (
     <div className="flex flex-col gap-4">
+      <Breadcrumbs
+        items={[
+          { label: "Legacy Reassessments", href: Routes.LegacyReassessments },
+          {
+            label: `Legacy Reassessment ID ${reassessmentId}`,
+            href: `${Routes.LegacyReassessments}/${reassessmentId}`,
+          },
+          { label: `Edit` },
+        ]}
+      />
       <h1 className="text-2xl font-bold bg-whisperGray p-5 rounded">
         Edit a Legacy Reassessment
       </h1>

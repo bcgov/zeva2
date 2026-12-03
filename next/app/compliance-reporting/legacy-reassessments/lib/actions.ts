@@ -9,7 +9,10 @@ import {
 } from "@/app/lib/utils/actionResponse";
 import { getUserInfo } from "@/auth";
 import { ModelYear, ReassessmentStatus, Role } from "@/prisma/generated/enums";
-import { getDataForReassessment } from "../../lib/model-year-reports/services";
+import {
+  createReassessmentHistory,
+  getDataForReassessment,
+} from "../../lib/model-year-reports/services";
 import { prisma } from "@/lib/prisma";
 
 export const createLegacyReassessment = async (
@@ -18,7 +21,7 @@ export const createLegacyReassessment = async (
   reassessmentObjectName: string,
 ): Promise<DataOrErrorActionResponse<number>> => {
   let reassessmentId = NaN;
-  const { userIsGov, userRoles } = await getUserInfo();
+  const { userIsGov, userRoles, userId } = await getUserInfo();
   if (!userIsGov || !userRoles.includes(Role.ZEVA_IDIR_USER)) {
     return getErrorActionResponse("Unauthorized!");
   }
@@ -27,15 +30,24 @@ export const createLegacyReassessment = async (
   } catch (e) {
     return getErrorActionResponse("Invalid Action!");
   }
-  const createdReassessment = await prisma.reassessment.create({
-    data: {
-      organizationId,
-      modelYear,
-      objectName: reassessmentObjectName,
-      status: ReassessmentStatus.DRAFT,
-    },
+  await prisma.$transaction(async (tx) => {
+    const createdReassessment = await tx.reassessment.create({
+      data: {
+        organizationId,
+        modelYear,
+        objectName: reassessmentObjectName,
+        status: ReassessmentStatus.DRAFT,
+      },
+    });
+    reassessmentId = createdReassessment.id;
+    await createReassessmentHistory(
+      reassessmentId,
+      userId,
+      ReassessmentStatus.DRAFT,
+      undefined,
+      tx,
+    );
   });
-  reassessmentId = createdReassessment.id;
   return getDataActionResponse(reassessmentId);
 };
 
@@ -45,7 +57,7 @@ export const saveLegacyReassessment = async (
   modelYear: ModelYear,
   reassessmentObjectName: string,
 ): Promise<ErrorOrSuccessActionResponse> => {
-  const { userIsGov, userRoles } = await getUserInfo();
+  const { userIsGov, userRoles, userId } = await getUserInfo();
   if (!userIsGov || !userRoles.includes(Role.ZEVA_IDIR_USER)) {
     return getErrorActionResponse("Unauthorized!");
   }
@@ -68,15 +80,24 @@ export const saveLegacyReassessment = async (
   } catch (e) {
     return getErrorActionResponse("Invalid Action!");
   }
-  await prisma.reassessment.update({
-    where: {
-      id: reassessmentId,
-    },
-    data: {
-      organizationId,
-      modelYear,
-      objectName: reassessmentObjectName,
-    },
+  await prisma.$transaction(async (tx) => {
+    await tx.reassessment.update({
+      where: {
+        id: reassessmentId,
+      },
+      data: {
+        organizationId,
+        modelYear,
+        objectName: reassessmentObjectName,
+      },
+    });
+    await createReassessmentHistory(
+      reassessmentId,
+      userId,
+      ReassessmentStatus.DRAFT,
+      undefined,
+      tx,
+    );
   });
   return getSuccessActionResponse();
 };

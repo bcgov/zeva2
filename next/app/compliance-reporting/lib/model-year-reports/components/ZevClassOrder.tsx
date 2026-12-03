@@ -10,7 +10,10 @@ import {
 } from "react";
 import { ModelYear, VehicleClass, ZevClass } from "@/prisma/generated/enums";
 import { nvMap, zevClassChoiceMap } from "../constants";
-import { getZevClassEnumsToStringsMap } from "@/app/lib/utils/enumMaps";
+import {
+  getModelYearEnumsToStringsMap,
+  getZevClassEnumsToStringsMap,
+} from "@/app/lib/utils/enumMaps";
 import { getReportableBalanceABUByCy } from "@/app/zev-unit-activities/lib/zev-unit-transactions/actions";
 
 export const ZevClassOrder = (props: {
@@ -29,6 +32,10 @@ export const ZevClassOrder = (props: {
 
   const zevClassesMap = useMemo(() => {
     return getZevClassEnumsToStringsMap();
+  }, []);
+
+  const modelYearsMap = useMemo(() => {
+    return getModelYearEnumsToStringsMap();
   }, []);
 
   const [choice, setChoice] = useState<ZevClass>();
@@ -106,10 +113,11 @@ export const ZevClassOrder = (props: {
         )}
       </div>
       <div className="flex flex-col p-5 gap-5">
-        {balance && (
+        {props.balance && balance && (
           <div className="w-1/6 flex flex-col border border-dividerMedium rounded">
             <div className="p-5 font-bold bg-disabledSurface">
-              Your Credit Balance
+              Credit Balance at end of MY{" "}
+              {modelYearsMap[props.balance.complianceYear]}
             </div>
             <div className="p-5 flex flex-col gap-3">
               <div className="flex flex-row gap-4">

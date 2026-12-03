@@ -228,14 +228,14 @@ export const LegacyReassessmentForm = (props: NewProps | SavedProps) => {
         <h2 className="px-5 py-4 font-bold text-xl bg-disabledBG">
           Legacy Reassessment Details
         </h2>
-        <div className="flex flex-row gap-5 p-5">
+        <div className="w-1/2 p-5 grid grid-cols-2 gap-x-5">
           {orgsMap && (
             <Dropdown
               label="Supplier"
               placeholder="Select an Option"
               options={Object.entries(orgsMap).map(([key, value]) => ({
-                value: value ?? "",
-                label: key,
+                value: key,
+                label: value ?? "",
               }))}
               value={orgId?.toString()}
               onChange={(value) => {

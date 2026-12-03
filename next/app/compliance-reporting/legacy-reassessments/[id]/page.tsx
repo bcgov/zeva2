@@ -13,9 +13,10 @@ import { Role } from "@/prisma/generated/enums";
 import { LegacyReassessmentDirectorActions } from "../lib/components/LegacyReassessmentDirectorActions";
 import { LegacyReassessmentStatements } from "../lib/components/LegacyReassessmentStatements";
 
-const Page = async (props: { id: string }) => {
-  const reassessmentId = Number.parseInt(props.id, 10);
+const Page = async (props: { params: Promise<{ id: string }> }) => {
   const { userIsGov, userOrgId, userRoles } = await getUserInfo();
+  const args = await props.params;
+  const reassessmentId = Number.parseInt(args.id, 10);
   const reassessment = await getLegacyReassessment(
     reassessmentId,
     userIsGov,
@@ -35,6 +36,7 @@ const Page = async (props: { id: string }) => {
       bottomComponent = (
         <LegacyReassessmentAnalystActions
           reassessmentId={reassessmentId}
+          status={reassessment.status}
           statements={parsedAssessment.statements}
         />
       );
@@ -42,6 +44,7 @@ const Page = async (props: { id: string }) => {
       bottomComponent = (
         <LegacyReassessmentDirectorActions
           reassessmentId={reassessmentId}
+          status={reassessment.status}
           statements={parsedAssessment.statements}
         />
       );
@@ -62,7 +65,7 @@ const Page = async (props: { id: string }) => {
       <SecondaryNavbar
         items={[
           {
-            label: `Legacy Reassessment ID ${reassessmentId}`,
+            label: "Details",
             route: `${Routes.LegacyReassessments}/${reassessmentId}`,
           },
           {

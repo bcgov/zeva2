@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { ReassessmentStatus, Role } from "@/prisma/generated/enums";
 import {
+  ReassessmentHistoryWhereInput,
   ReassessmentWhereInput,
   ReassessmentWhereUniqueInput,
 } from "@/prisma/generated/models";
@@ -69,6 +70,52 @@ export const getLegacyReassessment = async (
           name: true,
         },
       },
+    },
+  });
+};
+
+export const getLegacyReassessmentHistories = async (
+  reassessmentId: number,
+  userIsGov: boolean,
+  userOrgId: number,
+  userRoles: Role[],
+) => {
+  const whereClause: ReassessmentHistoryWhereInput = {
+    reassessmentId,
+  };
+  if (userIsGov && userRoles.includes(Role.DIRECTOR)) {
+    whereClause.reassessment = {
+      status: {
+        notIn: [
+          ReassessmentStatus.DRAFT,
+          ReassessmentStatus.RETURNED_TO_ANALYST,
+        ],
+      },
+    };
+  } else if (!userIsGov) {
+    whereClause.reassessment = {
+      organizationId: userOrgId,
+      status: ReassessmentStatus.ISSUED,
+    };
+    whereClause.userAction = ReassessmentStatus.ISSUED;
+  }
+  return await prisma.reassessmentHistory.findMany({
+    where: whereClause,
+    include: {
+      user: {
+        select: {
+          firstName: true,
+          lastName: true,
+          organization: {
+            select: {
+              isGovernment: true,
+            },
+          },
+        },
+      },
+    },
+    orderBy: {
+      timestamp: "asc",
     },
   });
 };
