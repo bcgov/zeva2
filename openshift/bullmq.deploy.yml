@@ -144,6 +144,8 @@ objects:
                   value: "true"
                 - name: ZEVA_URL
                   value: "https://${NAME}-${ZONE}-next.${DOMAIN}/"
+                - name: DATABASE_SSL_ENABLED
+                  value: "true"
   - apiVersion: v1
     kind: Service
     metadata:
