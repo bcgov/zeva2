@@ -56,7 +56,7 @@ export const Adjustments = (props: {
   }, []);
 
   const headerClasses = useMemo(() => {
-    return "px-4 py-3 font-bold text-sm";
+    return "px-4 py-3 border-b border-dividerMedium font-bold text-sm";
   }, []);
 
   const addAdjustment = useCallback(() => {
