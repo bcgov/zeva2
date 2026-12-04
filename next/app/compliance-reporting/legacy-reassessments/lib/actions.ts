@@ -20,7 +20,7 @@ export const createLegacyReassessment = async (
   modelYear: ModelYear,
   reassessmentObjectName: string,
 ): Promise<DataOrErrorActionResponse<number>> => {
-  let reassessmentId = NaN;
+  let reassessmentId = Number.NaN;
   const { userIsGov, userRoles, userId } = await getUserInfo();
   if (!userIsGov || !userRoles.includes(Role.ZEVA_IDIR_USER)) {
     return getErrorActionResponse("Unauthorized!");
