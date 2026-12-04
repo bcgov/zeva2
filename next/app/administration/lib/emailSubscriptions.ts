@@ -29,8 +29,6 @@ const section = (
   notifications: [{ type, label: "Email Notifications", required }],
 });
 
-// The approved mockups are identical for BCeID, IDIR and IDIR Director for now.
-// Eligibility and mandatory rules are defined in follow-up work
 const bceidSections: EmailSubscriptionSection[] = [
   section("credit-transfers", "Credit Transfers", Notification.CREDIT_TRANSFER),
   section(
