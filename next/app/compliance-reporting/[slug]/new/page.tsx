@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import { LoadingSkeleton } from "@/app/lib/components/skeletons";
-import { NewPage as LegacyReassessmentsPage } from "../../lib/legacy-reassessments/components/NewPage";
 import { NewPage as LegacySupplementariesPage } from "../../lib/legacy-supplementaries/components/NewPage";
 import { NewPage as MyrPage } from "../../lib/model-year-reports/components/NewPage";
 
@@ -10,9 +9,6 @@ const Page = async (props: { params: Promise<{ slug: string }> }) => {
 
   let newPage;
   switch (slug) {
-    case "legacy-reassessments":
-      newPage = <LegacyReassessmentsPage />;
-      break;
     case "legacy-supplementaries":
       newPage = <LegacySupplementariesPage />;
       break;

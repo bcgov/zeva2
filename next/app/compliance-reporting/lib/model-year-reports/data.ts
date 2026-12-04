@@ -1,7 +1,6 @@
 import { getUserInfo } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import {
-  ModelYear,
   ModelYearReportStatus,
   ReassessmentStatus,
   Role,

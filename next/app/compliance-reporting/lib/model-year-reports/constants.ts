@@ -66,6 +66,7 @@ export const legacyModelYearsMap: Readonly<Partial<Record<string, ModelYear>>> =
     "2022": ModelYear.MY_2022,
     "2023": ModelYear.MY_2023,
     "2024": ModelYear.MY_2024,
+    "2025": ModelYear.MY_2025,
   };
 
 export const interiorVolumes: readonly string[] = [

@@ -24,7 +24,6 @@ import {
 } from "../actions";
 import { NvValuesSubmission } from "./NvValuesSubmission";
 import { Button } from "@/app/lib/components";
-import { Dropdown } from "@/app/lib/components/inputs";
 import {
   generateAssessment,
   getAdjustmentsPayload,
@@ -40,8 +39,7 @@ import {
   parseAssessment,
   parseMyr,
 } from "../utils";
-import { isModelYear } from "@/app/lib/utils/typeGuards";
-import { legacyModelYearsMap, ZevAndIceCounts } from "../constants";
+import { ZevAndIceCounts } from "../constants";
 import { ZevClassOrder } from "./ZevClassOrder";
 import { getFiles } from "@/app/lib/utils/download";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -65,26 +63,12 @@ type SavedAssessmentProps = {
   url: string;
 };
 
-type LegacyNewReassessmentProps = {
-  type: "legacyNewReassessment";
-  orgsMap: Partial<Record<number, string>>;
-};
-
 type NonLegacyNewReassessmentProps = {
   type: "nonLegacyNewReassessment";
   orgName: string;
   modelYear: ModelYear;
   orgId: number;
   myrId: number;
-};
-
-type LegacySavedReassessmentProps = {
-  type: "legacySavedReassessment";
-  reassessmentId: number;
-  orgName: string;
-  modelYear: ModelYear;
-  orgId: number;
-  url: string;
 };
 
 type NonLegacySavedReassessmentProps = {
@@ -98,22 +82,22 @@ type NonLegacySavedReassessmentProps = {
 };
 
 type LegacyNewSuppReassessmentProps = {
-  initialZevAndIceCounts: ZevAndIceCounts;
   type: "legacyNewSuppReassessment";
   suppId: number;
   orgName: string;
   modelYear: ModelYear;
   orgId: number;
+  url: string;
 };
 
 type NonLegacyNewSuppReassessmentProps = {
-  initialZevAndIceCounts: ZevAndIceCounts;
   type: "nonLegacyNewSuppReassessment";
   suppId: number;
   orgName: string;
   modelYear: ModelYear;
   orgId: number;
   myrId: number;
+  url: string;
 };
 
 type LegacySavedSuppReassessmentProps = {
@@ -139,9 +123,7 @@ export const AssessmentForm = (
   props:
     | NewAssessmentProps
     | SavedAssessmentProps
-    | LegacyNewReassessmentProps
     | NonLegacyNewReassessmentProps
-    | LegacySavedReassessmentProps
     | NonLegacySavedReassessmentProps
     | LegacyNewSuppReassessmentProps
     | NonLegacyNewSuppReassessmentProps
@@ -151,19 +133,13 @@ export const AssessmentForm = (
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string>("");
-  const [orgsMap, setOrgsMap] = useState<Partial<Record<number, string>>>();
   const [orgId, setOrgId] = useState<number>();
   const [modelYear, setModelYear] = useState<ModelYear>();
   const [myrId, setMyrId] = useState<number>();
   const [orgName, setOrgName] = useState<string>();
   const [reassessmentId, setReassessmentId] = useState<number>();
   const [suppId, setSuppId] = useState<number>();
-  const [zevAndIceCounts, setZevAndIceCounts] = useState<ZevAndIceCounts>(() =>
-    props.type === "legacyNewSuppReassessment" ||
-    props.type === "nonLegacyNewSuppReassessment"
-      ? props.initialZevAndIceCounts
-      : {},
-  );
+  const [zevAndIceCounts, setZevAndIceCounts] = useState<ZevAndIceCounts>({});
   const [zevClassOrder, setZevClassOrder] = useState<ZevClass[]>([
     ZevClass.UNSPECIFIED,
     ZevClass.B,
@@ -181,15 +157,6 @@ export const AssessmentForm = (
         setModelYear(props.modelYear);
         setOrgId(props.orgId);
         setMyrId(props.myrId);
-        break;
-      case "legacyNewReassessment":
-        setOrgsMap(props.orgsMap);
-        break;
-      case "legacySavedReassessment":
-        setReassessmentId(props.reassessmentId);
-        setOrgName(props.orgName);
-        setModelYear(props.modelYear);
-        setOrgId(props.orgId);
         break;
       case "nonLegacySavedReassessment":
         setReassessmentId(props.reassessmentId);
@@ -217,7 +184,11 @@ export const AssessmentForm = (
   }, []);
 
   useEffect(() => {
-    if (props.type === "newAssessment") {
+    if (
+      props.type === "newAssessment" ||
+      props.type === "legacyNewSuppReassessment" ||
+      props.type === "nonLegacyNewSuppReassessment"
+    ) {
       const loadMyr = async () => {
         const files = await getFiles([{ fileName: "_", url: props.url }]);
         if (files.length === 1) {
@@ -233,7 +204,6 @@ export const AssessmentForm = (
       loadMyr();
     } else if (
       props.type === "savedAssessment" ||
-      props.type === "legacySavedReassessment" ||
       props.type === "nonLegacySavedReassessment" ||
       props.type === "legacySavedSuppReassessment" ||
       props.type === "nonLegacySavedSuppReassessment"
@@ -332,7 +302,6 @@ export const AssessmentForm = (
             response = await createOrSaveAssessment(myrId, objectName);
           }
           break;
-        case "legacyNewReassessment":
         case "nonLegacyNewReassessment":
           const { url, objectName } = await getReassessmentPutData();
           await axios.put(url, assessmentBuf, {
@@ -340,7 +309,6 @@ export const AssessmentForm = (
           });
           response = await createReassessment(orgId, modelYear, objectName);
           break;
-        case "legacySavedReassessment":
         case "nonLegacySavedReassessment":
           if (reassessmentId) {
             const { url, objectName } = await getReassessmentPutData();
@@ -379,21 +347,11 @@ export const AssessmentForm = (
                 router.push(`${Routes.ModelYearReports}/${myrId}/assessment`);
               }
               break;
-            case "legacyNewReassessment":
-              if (responseType === "data") {
-                router.push(`${Routes.LegacyReassessments}/${response.data}`);
-              }
-              break;
             case "nonLegacyNewReassessment":
               if (myrId && responseType === "data") {
                 router.push(
                   `${Routes.ModelYearReports}/${myrId}/reassessment/${response.data}`,
                 );
-              }
-              break;
-            case "legacySavedReassessment":
-              if (reassessmentId) {
-                router.push(`${Routes.LegacyReassessments}/${reassessmentId}`);
               }
               break;
             case "nonLegacySavedReassessment":
@@ -438,76 +396,29 @@ export const AssessmentForm = (
     });
   }, [generateAssmnt, saveAssmnt]);
 
-  const handleOrgSelect = useCallback(
-    (selectedOrgId: string) => {
-      if (props.type === "legacyNewReassessment" && orgsMap) {
-        const orgIdNumber = Number.parseInt(selectedOrgId, 10);
-        if (orgsMap[orgIdNumber]) {
-          setOrgId(orgIdNumber);
-        } else {
-          setOrgId(undefined);
-        }
-      }
-    },
-    [props.type, orgsMap],
-  );
-
   const orgsComponent: JSX.Element | null = useMemo(() => {
-    let innerComponent;
-    if (orgsMap && props.type === "legacyNewReassessment") {
-      innerComponent = (
-        <Dropdown
-          placeholder="Select an Option"
-          options={Object.entries(orgsMap).map(([key, value]) => ({
-            value: key,
-            label: value as string,
-          }))}
-          value={orgId?.toString() ?? ""}
-          onChange={handleOrgSelect}
-          disabled={isPending}
-        />
-      );
-    } else if (orgName && props.type !== "legacyNewReassessment") {
-      innerComponent = (
-        <input
-          disabled={true}
-          name="org"
-          type="text"
-          value={orgName}
-          className="border p-2 w-full"
-        />
-      );
-    }
-    if (innerComponent) {
+    if (orgName) {
       return (
         <div className="flex items-center py-2 my-2">
           <label className="w-72" htmlFor="org">
             Supplier
           </label>
-          {innerComponent}
+          <input
+            disabled={true}
+            name="org"
+            type="text"
+            value={orgName}
+            className="border p-2 w-full"
+          />
         </div>
       );
     }
     return null;
-  }, [props.type, orgName, orgId, orgsMap, isPending, handleOrgSelect]);
+  }, [props.type, orgName, orgId, isPending]);
 
   return (
     <div className="flex flex-col gap-2">
       {orgsComponent}
-      {props.type === "legacyNewReassessment" && (
-        <Dropdown
-          placeholder="Select an Option"
-          options={Object.entries(legacyModelYearsMap).map(([key, value]) => ({
-            value: value as string,
-            label: key,
-          }))}
-          value={modelYear ?? ""}
-          onChange={(value) => {
-            setModelYear(isModelYear(value) ? value : undefined);
-          }}
-          disabled={isPending}
-        />
-      )}
       {modelYear && (
         <NvValuesSubmission
           modelYear={modelYear}
@@ -541,13 +452,11 @@ export const AssessmentForm = (
             icon={<FontAwesomeIcon icon={faFileArrowUp} />}
             iconPosition="right"
           >
-            {(props.type === "legacyNewReassessment" ||
-              props.type === "legacyNewSuppReassessment" ||
+            {(props.type === "legacyNewSuppReassessment" ||
               props.type === "nonLegacyNewReassessment" ||
               props.type === "nonLegacyNewSuppReassessment") &&
               "Generate Reassessment"}
-            {(props.type === "legacySavedReassessment" ||
-              props.type === "legacySavedSuppReassessment" ||
+            {(props.type === "legacySavedSuppReassessment" ||
               props.type === "nonLegacySavedReassessment" ||
               props.type === "nonLegacySavedSuppReassessment") &&
               "Regenerate Reassessment"}
