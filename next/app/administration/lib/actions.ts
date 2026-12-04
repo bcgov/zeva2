@@ -2,7 +2,7 @@
 
 import { getUserInfo } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { Idp, Role } from "@/prisma/generated/enums";
+import { Idp, Notification, Role } from "@/prisma/generated/enums";
 import { UserModel } from "@/prisma/generated/models";
 import { userIsAdmin } from "./utilsServer";
 import {
@@ -15,6 +15,11 @@ import {
 import { orgIsGovernment } from "./services";
 import { validateRoles } from "./utils";
 import { revalidatePath } from "next/cache";
+import {
+  getEditableNotificationTypes,
+  getEmailSubscriptionAudience,
+  getEmailSubscriptionSections,
+} from "./emailSubscriptions";
 
 export type UserPayload = Omit<
   UserModel,
@@ -151,4 +156,36 @@ export const updateRoles = async (
   });
   revalidatePath("/", "layout");
   return getDataActionResponse(updatedUser.roles);
+};
+
+export const saveEmailSubscriptions = async (
+  subscribed: string[],
+): Promise<ErrorOrSuccessActionResponse> => {
+  const { userId, userIsGov, userRoles } = await getUserInfo();
+  if (userId < 0) {
+    return getErrorActionResponse("Unauthorized!");
+  }
+  const audience = getEmailSubscriptionAudience(userIsGov, userRoles);
+  const editable = getEditableNotificationTypes(
+    getEmailSubscriptionSections(audience),
+  );
+  const selected = new Set(subscribed);
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { notifications: true },
+  });
+  if (!user) {
+    return getErrorActionResponse("No such user!");
+  }
+  const notifications: Notification[] = [
+    ...user.notifications.filter((n) => !editable.includes(n)),
+    ...editable.filter((n) => selected.has(n)),
+  ];
+  await prisma.user.update({
+    where: { id: userId },
+    data: { notifications },
+  });
+  revalidatePath("/administration/email-subscriptions");
+  revalidatePath("/gov-administration/email-subscriptions");
+  return getSuccessActionResponse();
 };
