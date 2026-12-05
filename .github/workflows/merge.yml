@@ -57,7 +57,7 @@ jobs:
             echo "vault_role=${namespaceplate}-nonprod"
             echo "vault_service_account=${namespaceplate}-vault"
           } >> "$GITHUB_OUTPUT"
-      - uses: bcgov/actions-openshift/oc-runner@47805d2fc4e919382757c1fbeb68d39313abe64f # v0.11.0
+      - uses: bcgov/actions-openshift/oc-runner@b2757e12d08b7d3bf2c5df7cd58b4cdaf6b3ea71 # v0.11.1
         env:
           MIGRATION_ZONE: test
           MIGRATION_IMAGE_TAG: ${{ needs.init.outputs.pr }}
@@ -72,7 +72,7 @@ jobs:
           commands: bash scripts/run-next-migrations.sh
           timeout: 18m
           base: ${{ github.event.before || 'HEAD^' }}
-      - uses: bcgov/actions-openshift/deployer@47805d2fc4e919382757c1fbeb68d39313abe64f # v0.11.0
+      - uses: bcgov/actions-openshift/deployer@b2757e12d08b7d3bf2c5df7cd58b4cdaf6b3ea71 # v0.11.1
         with:
           file: openshift/next.deploy.yml
           oc_namespace: ${{ vars.OC_NAMESPACE }}
@@ -87,7 +87,7 @@ jobs:
             -p VAULT_ROLE="${{ steps.vault_settings.outputs.vault_role }}"
             -p VAULT_SERVICE_ACCOUNT="${{ steps.vault_settings.outputs.vault_service_account }}"
           base: ${{ github.event.before || 'HEAD^' }}
-      - uses: bcgov/actions-openshift/deployer@47805d2fc4e919382757c1fbeb68d39313abe64f # v0.11.0
+      - uses: bcgov/actions-openshift/deployer@b2757e12d08b7d3bf2c5df7cd58b4cdaf6b3ea71 # v0.11.1
         with:
           file: openshift/bullmq.deploy.yml
           oc_namespace: ${{ vars.OC_NAMESPACE }}
@@ -110,6 +110,6 @@ jobs:
     runs-on: ubuntu-slim
     timeout-minutes: 1
     steps:
-      - uses: bcgov/actions/workflow-results@acc058abf85bb183dad21b839a92a40a4ff47af3 # v0.14.0
+      - uses: bcgov/actions/workflow-results@01c3fa1c94c8ccea526ce718b40d8a93bb0a2279 # v0.16.0
         with:
           needs: ${{ toJson(needs) }}
