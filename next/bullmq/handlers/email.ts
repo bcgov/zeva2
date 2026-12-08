@@ -3,6 +3,9 @@ import { getNotificationEnumsToStringsMap } from "@/app/lib/utils/enumMaps";
 import { prisma } from "@/lib/prisma";
 import validator from "validator";
 import {
+  AgreementStatus,
+  PenaltyCreditStatus,
+  ReassessmentStatus,
   CreditApplicationStatus,
   CreditTransferStatus,
   ModelYearReportStatus,
@@ -33,6 +36,14 @@ export const handleEmailJob = async (job: Job<EmailJobData>) => {
     await sendModelYearReportEmails(historyId);
   } else if (notificationType === Notification.ZEV_MODEL) {
     await sendZevModelEmails(historyId);
+  } else if (notificationType === Notification.SUPPLEMENTARY_REPORT) {
+    await sendSupplementaryReportEmails(historyId);
+  } else if (notificationType === Notification.STANDALONE_REASSESSMENT) {
+    await sendStandaloneReassessmentEmails(historyId);
+  } else if (notificationType === Notification.CREDIT_AGREEMENT) {
+    await sendCreditAgreementEmails(historyId);
+  } else if (notificationType === Notification.PENALTY_CREDITS) {
+    await sendPenaltyCreditEmails(historyId);
   }
 };
 
@@ -120,6 +131,7 @@ export const sendCreditApplicationEmails = async (historyId: number) => {
   if (
     userAction === CreditApplicationStatus.SUBMITTED ||
     userAction === CreditApplicationStatus.REJECTED ||
+    // The notification specification calls ISSUED "APPROVED".
     userAction === CreditApplicationStatus.ISSUED
   ) {
     supplierOrgIds.push(history.creditApplication.organizationId);
@@ -130,6 +142,7 @@ export const sendCreditApplicationEmails = async (historyId: number) => {
   ) {
     includeAnalysts = true;
   } else if (userAction === CreditApplicationStatus.RECOMMENDED) {
+    // RECOMMENDED is the workflow's RECOMMEND_APPROVAL status.
     includeDirector = true;
   }
   await sendNotificationEmails(
@@ -232,6 +245,105 @@ export const sendZevModelEmails = async (historyId: number) => {
   );
 };
 
+export const sendSupplementaryReportEmails = async (historyId: number) => {
+  const history = await prisma.supplementaryReportHistory.findUnique({
+    where: { id: historyId },
+    select: {
+      userId: true,
+      userAction: true,
+      supplementaryReport: { select: { id: true, organizationId: true } },
+    },
+  });
+  if (!history) {
+    throw new Error(`Supplementary report history ${historyId} not found!`);
+  }
+  await sendNotificationEmails(
+    Notification.SUPPLEMENTARY_REPORT,
+    history.supplementaryReport.id,
+    history.userId,
+    history.userAction === ModelYearReportStatus.ASSESSED ||
+      history.userAction === ModelYearReportStatus.RETURNED_TO_SUPPLIER ||
+      history.userAction === ModelYearReportStatus.SUBMITTED_TO_GOVERNMENT
+      ? [history.supplementaryReport.organizationId]
+      : [],
+    history.userAction === ModelYearReportStatus.SUBMITTED_TO_GOVERNMENT ||
+      history.userAction === ModelYearReportStatus.RETURNED_TO_ANALYST,
+    history.userAction === ModelYearReportStatus.SUBMITTED_TO_DIRECTOR,
+  );
+};
+
+export const sendStandaloneReassessmentEmails = async (historyId: number) => {
+  const history = await prisma.reassessmentHistory.findUnique({
+    where: { id: historyId },
+    select: {
+      userId: true,
+      userAction: true,
+      reassessment: { select: { id: true, organizationId: true } },
+    },
+  });
+  if (!history) {
+    throw new Error(`Reassessment history ${historyId} not found!`);
+  }
+  await sendNotificationEmails(
+    Notification.STANDALONE_REASSESSMENT,
+    history.reassessment.id,
+    history.userId,
+    history.userAction === ReassessmentStatus.ISSUED
+      ? [history.reassessment.organizationId]
+      : [],
+    history.userAction === ReassessmentStatus.RETURNED_TO_ANALYST,
+    history.userAction === ReassessmentStatus.SUBMITTED_TO_DIRECTOR,
+  );
+};
+
+export const sendCreditAgreementEmails = async (historyId: number) => {
+  const history = await prisma.agreementHistory.findUnique({
+    where: { id: historyId },
+    select: {
+      userId: true,
+      userAction: true,
+      agreement: { select: { id: true, organizationId: true } },
+    },
+  });
+  if (!history) {
+    throw new Error(`Credit agreement history ${historyId} not found!`);
+  }
+  await sendNotificationEmails(
+    Notification.CREDIT_AGREEMENT,
+    history.agreement.id,
+    history.userId,
+    history.userAction === AgreementStatus.ISSUED
+      ? [history.agreement.organizationId]
+      : [],
+    history.userAction === AgreementStatus.RETURNED_TO_ANALYST,
+    history.userAction === AgreementStatus.RECOMMEND_APPROVAL,
+  );
+};
+
+export const sendPenaltyCreditEmails = async (historyId: number) => {
+  const history = await prisma.penaltyCreditHistory.findUnique({
+    where: { id: historyId },
+    select: {
+      userId: true,
+      userAction: true,
+      penaltyCredit: { select: { id: true, organizationId: true } },
+    },
+  });
+  if (!history) {
+    throw new Error(`Penalty credit history ${historyId} not found!`);
+  }
+  await sendNotificationEmails(
+    Notification.PENALTY_CREDITS,
+    history.penaltyCredit.id,
+    history.userId,
+    history.userAction === PenaltyCreditStatus.APPROVED
+      ? [history.penaltyCredit.organizationId]
+      : [],
+    history.userAction === PenaltyCreditStatus.RETURNED_TO_ANALYST,
+    history.userAction === PenaltyCreditStatus.SUBMITTED_TO_DIRECTOR,
+  );
+};
+
 export const sendNotificationEmails = async (
   notificationType: Notification,
   objectId: number,
@@ -242,6 +354,7 @@ export const sendNotificationEmails = async (
 ) => {
   const orClause: UserWhereInput[] = [
     {
+      organization: { isGovernment: false },
       organizationId: {
         in: supplierOrgIds,
       },
@@ -269,6 +382,7 @@ export const sendNotificationEmails = async (
   }
   const users = await prisma.user.findMany({
     where: {
+      isActive: true,
       NOT: {
         id: originatingUserId,
       },
