@@ -1,6 +1,6 @@
 import { getUserInfo } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { Idp } from "@/prisma/generated/enums";
+import { Idp, Notification } from "@/prisma/generated/enums";
 import { UserModel, UserWhereInput } from "@/prisma/generated/models";
 
 export type UserWithOrgName = Omit<UserModel, "idpSub"> & {
@@ -75,3 +75,15 @@ export async function getUser(id: number) {
     include,
   });
 }
+
+export const getUserNotifications = async (): Promise<Notification[]> => {
+  const { userId } = await getUserInfo();
+  if (userId < 0) {
+    return [];
+  }
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { notifications: true },
+  });
+  return user?.notifications ?? [];
+};
