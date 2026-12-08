@@ -586,7 +586,11 @@ export const ModelYearReportForm = (
           zevClassOrder={zevClassOrder}
           setZevClassOrder={setZevClassOrder}
           disabled={isPending}
-          showBalance={props.type === "newMyr" || props.type === "savedMyr"}
+          balance={
+            props.type === "newMyr" || props.type === "savedMyr"
+              ? { complianceYear: props.modelYear }
+              : undefined
+          }
         />
       )}
       {props.type !== "newMyr" && props.type !== "savedMyr" && (

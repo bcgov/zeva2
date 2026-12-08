@@ -11,6 +11,10 @@ const Layout = async (props: { children: React.ReactNode }) => {
       label: "Users",
       route: `${Routes.Administration}/users`,
     },
+    {
+      label: "Email Subscription Settings",
+      route: `${Routes.Administration}/email-subscriptions`,
+    },
   ];
 
   return (

@@ -172,6 +172,8 @@ objects:
                       key: database-password
                 - name: DATABASE_URL
                   value: "postgresql://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)?schema=public"
+                - name: DATABASE_SSL_ENABLED
+                  value: "false"
 
   - apiVersion: v1
     kind: Service

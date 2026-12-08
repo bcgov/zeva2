@@ -8,6 +8,7 @@ export const FormChangeWarning = (props: {
   handleSaveAndNavigate: () => void;
   handleNavigateWithoutSaving: () => void;
   handleClose: () => void;
+  description?: string;
 }) => {
   // X button - just close the modal and stay on page
   const handleClose = useCallback(() => {
@@ -39,8 +40,8 @@ export const FormChangeWarning = (props: {
             Do you want to save your changes before exiting?
           </div>
           <div className="text-sm text-gray-600">
-            You've made changes to the user's information, but haven't saved
-            them yet. You can save now and safely exit, or leave without saving.
+            {props.description ??
+              "You've made changes to the user's information, but haven't saved them yet. You can save now and safely exit, or leave without saving."}
           </div>
         </>
       }
