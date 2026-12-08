@@ -136,7 +136,7 @@ export const analystSubmit = async (
     );
   });
   await addJobToEmailQueue({
-    notificationType: Notification.PENALTY_CREDITS,
+    notificationType: Notification.PENALTY_CREDIT,
     historyId,
   });
   return getSuccessActionResponse();
@@ -213,7 +213,7 @@ export const directorReturn = async (
     );
   });
   await addJobToEmailQueue({
-    notificationType: Notification.PENALTY_CREDITS,
+    notificationType: Notification.PENALTY_CREDIT,
     historyId,
   });
   return getSuccessActionResponse();
@@ -269,7 +269,7 @@ export const directorApprove = async (
     );
   });
   await addJobToEmailQueue({
-    notificationType: Notification.PENALTY_CREDITS,
+    notificationType: Notification.PENALTY_CREDIT,
     historyId,
   });
   return getSuccessActionResponse();

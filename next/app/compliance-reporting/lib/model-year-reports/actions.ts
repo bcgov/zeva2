@@ -1064,7 +1064,7 @@ export const submitReassessment = async (
     );
   });
   await addJobToEmailQueue({
-    notificationType: Notification.STANDALONE_REASSESSMENT,
+    notificationType: Notification.REASSESSMENT,
     historyId,
   });
   return getSuccessActionResponse();
@@ -1109,7 +1109,7 @@ export const returnReassessment = async (
     );
   });
   await addJobToEmailQueue({
-    notificationType: Notification.STANDALONE_REASSESSMENT,
+    notificationType: Notification.REASSESSMENT,
     historyId,
   });
   return getSuccessActionResponse();
@@ -1164,7 +1164,7 @@ export const issueReassessment = async (
     );
   });
   await addJobToEmailQueue({
-    notificationType: Notification.STANDALONE_REASSESSMENT,
+    notificationType: Notification.REASSESSMENT,
     historyId,
   });
   return getSuccessActionResponse();

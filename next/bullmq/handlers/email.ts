@@ -38,11 +38,11 @@ export const handleEmailJob = async (job: Job<EmailJobData>) => {
     await sendZevModelEmails(historyId);
   } else if (notificationType === Notification.SUPPLEMENTARY_REPORT) {
     await sendSupplementaryReportEmails(historyId);
-  } else if (notificationType === Notification.STANDALONE_REASSESSMENT) {
+  } else if (notificationType === Notification.REASSESSMENT) {
     await sendStandaloneReassessmentEmails(historyId);
   } else if (notificationType === Notification.CREDIT_AGREEMENT) {
     await sendCreditAgreementEmails(historyId);
-  } else if (notificationType === Notification.PENALTY_CREDITS) {
+  } else if (notificationType === Notification.PENALTY_CREDIT) {
     await sendPenaltyCreditEmails(historyId);
   }
 };
@@ -285,7 +285,7 @@ export const sendStandaloneReassessmentEmails = async (historyId: number) => {
     throw new Error(`Reassessment history ${historyId} not found!`);
   }
   await sendNotificationEmails(
-    Notification.STANDALONE_REASSESSMENT,
+    Notification.REASSESSMENT,
     history.reassessment.id,
     history.userId,
     history.userAction === ReassessmentStatus.ISSUED
@@ -333,7 +333,7 @@ export const sendPenaltyCreditEmails = async (historyId: number) => {
     throw new Error(`Penalty credit history ${historyId} not found!`);
   }
   await sendNotificationEmails(
-    Notification.PENALTY_CREDITS,
+    Notification.PENALTY_CREDIT,
     history.penaltyCredit.id,
     history.userId,
     history.userAction === PenaltyCreditStatus.APPROVED
