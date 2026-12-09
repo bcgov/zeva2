@@ -432,7 +432,7 @@ export const createReassessmentHistory = async (
   transactionClient?: TransactionClient,
 ) => {
   const client = transactionClient ?? prisma;
-  await client.reassessmentHistory.create({
+  const { id } = await client.reassessmentHistory.create({
     data: {
       reassessmentId,
       userId,
@@ -440,6 +440,7 @@ export const createReassessmentHistory = async (
       comment,
     },
   });
+  return id;
 };
 
 // returns myrId if non-legacy reassessment,
@@ -536,7 +537,7 @@ export const createSupplementaryHistory = async (
   transactionClient?: TransactionClient,
 ) => {
   const client = transactionClient ?? prisma;
-  await client.supplementaryReportHistory.create({
+  const { id } = await client.supplementaryReportHistory.create({
     data: {
       supplementaryReportId,
       userId,
@@ -544,6 +545,7 @@ export const createSupplementaryHistory = async (
       comment,
     },
   });
+  return id;
 };
 
 // returns myrId if non-legacy supplementary,

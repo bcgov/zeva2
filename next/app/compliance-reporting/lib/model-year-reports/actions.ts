@@ -1046,7 +1046,7 @@ export const submitReassessment = async (
   } catch {
     return getErrorActionResponse("Invalid Action!");
   }
-  await prisma.$transaction(async (tx) => {
+  const historyId = await prisma.$transaction(async (tx) => {
     await tx.reassessment.update({
       where: {
         id: reassessmentId,
@@ -1055,13 +1055,17 @@ export const submitReassessment = async (
         status: ReassessmentStatus.SUBMITTED_TO_DIRECTOR,
       },
     });
-    await createReassessmentHistory(
+    return await createReassessmentHistory(
       reassessmentId,
       userId,
       ReassessmentStatus.SUBMITTED_TO_DIRECTOR,
       comment,
       tx,
     );
+  });
+  await addJobToEmailQueue({
+    notificationType: Notification.REASSESSMENT,
+    historyId,
   });
   return getSuccessActionResponse();
 };
@@ -1087,7 +1091,7 @@ export const returnReassessment = async (
   if (!reassessment) {
     return getErrorActionResponse("Valid Reassessment not found!");
   }
-  await prisma.$transaction(async (tx) => {
+  const historyId = await prisma.$transaction(async (tx) => {
     await tx.reassessment.update({
       where: {
         id: reassessmentId,
@@ -1096,13 +1100,17 @@ export const returnReassessment = async (
         status: ReassessmentStatus.RETURNED_TO_ANALYST,
       },
     });
-    await createReassessmentHistory(
+    return await createReassessmentHistory(
       reassessmentId,
       userId,
       ReassessmentStatus.RETURNED_TO_ANALYST,
       comment,
       tx,
     );
+  });
+  await addJobToEmailQueue({
+    notificationType: Notification.REASSESSMENT,
+    historyId,
   });
   return getSuccessActionResponse();
 };
@@ -1131,7 +1139,7 @@ export const issueReassessment = async (
   } catch {
     return getErrorActionResponse("Invalid Action");
   }
-  await prisma.$transaction(async (tx) => {
+  const historyId = await prisma.$transaction(async (tx) => {
     await assessReassessment(
       reassessment.modelYearReportId,
       organizationId,
@@ -1147,13 +1155,17 @@ export const issueReassessment = async (
         status: ReassessmentStatus.ISSUED,
       },
     });
-    await createReassessmentHistory(
+    return await createReassessmentHistory(
       reassessment.id,
       userId,
       ReassessmentStatus.ISSUED,
       comment,
       tx,
     );
+  });
+  await addJobToEmailQueue({
+    notificationType: Notification.REASSESSMENT,
+    historyId,
   });
   return getSuccessActionResponse();
 };
@@ -1381,7 +1393,7 @@ export const submitSupplementaryToGovernment = async (
   if (!suppReport) {
     return getErrorActionResponse("Invalid Action!");
   }
-  await prisma.$transaction(async (tx) => {
+  const historyId = await prisma.$transaction(async (tx) => {
     await tx.supplementaryReport.update({
       where: {
         id: supplementaryId,
@@ -1390,13 +1402,17 @@ export const submitSupplementaryToGovernment = async (
         status: ModelYearReportStatus.SUBMITTED_TO_GOVERNMENT,
       },
     });
-    await createSupplementaryHistory(
+    return await createSupplementaryHistory(
       supplementaryId,
       userId,
       ModelYearReportStatus.SUBMITTED_TO_GOVERNMENT,
       comment,
       tx,
     );
+  });
+  await addJobToEmailQueue({
+    notificationType: Notification.SUPPLEMENTARY_REPORT,
+    historyId,
   });
   return getSuccessActionResponse();
 };
@@ -1426,7 +1442,7 @@ export const returnSupplementaryToSupplier = async (
   if (!supp) {
     return getErrorActionResponse("Invalid Action!");
   }
-  await prisma.$transaction(async (tx) => {
+  const historyId = await prisma.$transaction(async (tx) => {
     if (supp.supplementaryReportReassessment) {
       await tx.supplementaryReportReassessment.delete({
         where: {
@@ -1442,13 +1458,17 @@ export const returnSupplementaryToSupplier = async (
         status: ModelYearReportStatus.RETURNED_TO_SUPPLIER,
       },
     });
-    await createSupplementaryHistory(
+    return await createSupplementaryHistory(
       suppId,
       userId,
       ModelYearReportStatus.RETURNED_TO_SUPPLIER,
       comment,
       tx,
     );
+  });
+  await addJobToEmailQueue({
+    notificationType: Notification.SUPPLEMENTARY_REPORT,
+    historyId,
   });
   return getSuccessActionResponse();
 };
@@ -1533,7 +1553,7 @@ export const submitSupplementaryToDirector = async (
   } catch {
     return getErrorActionResponse("Invalid Action!");
   }
-  await prisma.$transaction(async (tx) => {
+  const historyId = await prisma.$transaction(async (tx) => {
     await tx.supplementaryReport.update({
       where: {
         id: suppId,
@@ -1542,13 +1562,17 @@ export const submitSupplementaryToDirector = async (
         status: ModelYearReportStatus.SUBMITTED_TO_DIRECTOR,
       },
     });
-    await createSupplementaryHistory(
+    return await createSupplementaryHistory(
       suppId,
       userId,
       ModelYearReportStatus.SUBMITTED_TO_DIRECTOR,
       comment,
       tx,
     );
+  });
+  await addJobToEmailQueue({
+    notificationType: Notification.SUPPLEMENTARY_REPORT,
+    historyId,
   });
   return getSuccessActionResponse();
 };
@@ -1573,7 +1597,7 @@ export const returnSupplementaryToAnalyst = async (
   if (!supp) {
     return getErrorActionResponse("Invalid Action!");
   }
-  await prisma.$transaction(async (tx) => {
+  const historyId = await prisma.$transaction(async (tx) => {
     await tx.supplementaryReport.update({
       where: {
         id: suppId,
@@ -1582,13 +1606,17 @@ export const returnSupplementaryToAnalyst = async (
         status: ModelYearReportStatus.RETURNED_TO_ANALYST,
       },
     });
-    await createSupplementaryHistory(
+    return await createSupplementaryHistory(
       suppId,
       userId,
       ModelYearReportStatus.RETURNED_TO_ANALYST,
       comment,
       tx,
     );
+  });
+  await addJobToEmailQueue({
+    notificationType: Notification.SUPPLEMENTARY_REPORT,
+    historyId,
   });
   return getSuccessActionResponse();
 };
@@ -1631,7 +1659,7 @@ export const assessSupplementary = async (
   } catch {
     return getErrorActionResponse("Invalid Action");
   }
-  await prisma.$transaction(async (tx) => {
+  const historyId = await prisma.$transaction(async (tx) => {
     await assessReassessment(
       supp.modelYearReportId,
       organizationId,
@@ -1647,13 +1675,17 @@ export const assessSupplementary = async (
         status: ModelYearReportStatus.ASSESSED,
       },
     });
-    await createSupplementaryHistory(
+    return await createSupplementaryHistory(
       suppId,
       userId,
       ModelYearReportStatus.ASSESSED,
       comment,
       tx,
     );
+  });
+  await addJobToEmailQueue({
+    notificationType: Notification.SUPPLEMENTARY_REPORT,
+    historyId,
   });
   return getSuccessActionResponse();
 };
