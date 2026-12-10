@@ -29,7 +29,7 @@
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@tanstack/react-table": "8.21.3",
-    "axios": "1.21.1",
+    "axios": "1.22.0",
     "bullmq": "5.81.6",
     "decimal.js": "10.6.0",
     "exceljs": "4.4.0",
