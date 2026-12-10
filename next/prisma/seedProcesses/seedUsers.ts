@@ -2,7 +2,10 @@ import { getStringsToRoleEnumsMap } from "@/app/lib/utils/enumMaps";
 import { prismaOld } from "@/lib/prismaOld";
 import { TransactionClient } from "@/types/prisma";
 import { Idp, Role } from "../generated/enums";
-import { validateRoles } from "@/app/administration/lib/utils";
+import {
+  getRequiredNotifications,
+  validateRoles,
+} from "@/app/administration/lib/utils";
 
 export const seedUsers = async (
   tx: TransactionClient,
@@ -68,6 +71,7 @@ export const seedUsers = async (
     } catch {
       throw new Error("user " + userOld.id + " with invalid roles!");
     }
+    const notifications = getRequiredNotifications(userIsGov, roles);
     const userNew = await tx.user.create({
       data: {
         contactEmail: userOld.email,
@@ -82,7 +86,7 @@ export const seedUsers = async (
         lastName: userOld.last_name ?? "",
         title: userOld.title ?? "",
         roles,
-        notifications: [],
+        notifications: Array.from(notifications),
       },
     });
     mapOfOldUserIdsToNewUserIds[userOld.id] = userNew.id;
