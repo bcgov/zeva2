@@ -118,7 +118,7 @@ export const analystSubmit = async (
   if (!penaltyCredit) {
     return getErrorActionResponse("Invalid Action!");
   }
-  const historyId = await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx) => {
     await tx.penaltyCredit.update({
       where: {
         id: penaltyCreditId,
@@ -127,17 +127,17 @@ export const analystSubmit = async (
         status: PenaltyCreditStatus.SUBMITTED_TO_DIRECTOR,
       },
     });
-    return await createHistory(
+    const historyId = await createHistory(
       penaltyCreditId,
       userId,
       PenaltyCreditStatus.SUBMITTED_TO_DIRECTOR,
       comment,
       tx,
     );
-  });
-  await addJobToEmailQueue({
-    notificationType: Notification.PENALTY_CREDIT,
-    historyId,
+    await addJobToEmailQueue({
+      notificationType: Notification.PENALTY_CREDIT,
+      historyId,
+    });
   });
   return getSuccessActionResponse();
 };
@@ -195,7 +195,7 @@ export const directorReturn = async (
   if (!penaltyCredit) {
     return getErrorActionResponse("Invalid Action!");
   }
-  const historyId = await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx) => {
     await tx.penaltyCredit.update({
       where: {
         id: penaltyCreditId,
@@ -204,17 +204,17 @@ export const directorReturn = async (
         status: PenaltyCreditStatus.RETURNED_TO_ANALYST,
       },
     });
-    return await createHistory(
+    const historyId = await createHistory(
       penaltyCreditId,
       userId,
       PenaltyCreditStatus.RETURNED_TO_ANALYST,
       comment,
       tx,
     );
-  });
-  await addJobToEmailQueue({
-    notificationType: Notification.PENALTY_CREDIT,
-    historyId,
+    await addJobToEmailQueue({
+      notificationType: Notification.PENALTY_CREDIT,
+      historyId,
+    });
   });
   return getSuccessActionResponse();
 };
@@ -236,7 +236,7 @@ export const directorApprove = async (
   if (!penaltyCredit) {
     return getErrorActionResponse("Invalid Action!");
   }
-  const historyId = await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx) => {
     await tx.penaltyCredit.update({
       where: {
         id: penaltyCreditId,
@@ -260,17 +260,17 @@ export const directorApprove = async (
         ),
       },
     });
-    return await createHistory(
+    const historyId = await createHistory(
       penaltyCreditId,
       userId,
       PenaltyCreditStatus.APPROVED,
       comment,
       tx,
     );
-  });
-  await addJobToEmailQueue({
-    notificationType: Notification.PENALTY_CREDIT,
-    historyId,
+    await addJobToEmailQueue({
+      notificationType: Notification.PENALTY_CREDIT,
+      historyId,
+    });
   });
   return getSuccessActionResponse();
 };
