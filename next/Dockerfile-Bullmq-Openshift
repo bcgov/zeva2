@@ -1,4 +1,4 @@
-FROM docker.io/library/node:26.13.1
+FROM docker.io/library/node:26.14.0
 
 WORKDIR /next
 
