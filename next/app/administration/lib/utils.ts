@@ -1,5 +1,14 @@
-import { Role } from "@/prisma/generated/enums";
-import { govRoles, supplierRoles } from "./constants";
+import { Notification, Role } from "@/prisma/generated/enums";
+import {
+  analystNotificationOptions,
+  analystRequiredNotifications,
+  directorNotificationOptions,
+  directorRequiredNotifications,
+  govRoles,
+  supplierNotificationOptions,
+  supplierRequiredNotifications,
+  supplierRoles,
+} from "./constants";
 
 export const validateRoles = (roles: Role[], rolesAreForGovUser: boolean) => {
   const rolesSet = new Set<Role>(roles);
@@ -46,4 +55,38 @@ export const validateRoles = (roles: Role[], rolesAreForGovUser: boolean) => {
       );
     }
   }
+};
+
+export const getNotificationOptions = (
+  userIsGov: boolean,
+  userRoles: Role[],
+) => {
+  let result: readonly Notification[] = [];
+  if (userIsGov) {
+    if (userRoles.includes(Role.DIRECTOR)) {
+      result = directorNotificationOptions;
+    } else if (userRoles.includes(Role.ZEVA_IDIR_USER)) {
+      result = analystNotificationOptions;
+    }
+  } else {
+    result = supplierNotificationOptions;
+  }
+  return result;
+};
+
+export const getRequiredNotifications = (
+  userIsGov: boolean,
+  userRoles: Role[],
+) => {
+  let result: readonly Notification[] = [];
+  if (userIsGov) {
+    if (userRoles.includes(Role.DIRECTOR)) {
+      result = directorRequiredNotifications;
+    } else if (userRoles.includes(Role.ZEVA_IDIR_USER)) {
+      result = analystRequiredNotifications;
+    }
+  } else {
+    result = supplierRequiredNotifications;
+  }
+  return result;
 };

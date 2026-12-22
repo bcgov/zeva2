@@ -1,8 +1,11 @@
 "use server";
 
+import { addJobToEmailQueue } from "@/app/lib/services/queue";
+
 import { getUserInfo } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import {
+  Notification,
   AgreementStatus,
   AgreementType,
   ReferenceType,
@@ -244,13 +247,17 @@ export const recommendApproval = async (
       where: { id: agreementId },
       data: { status: AgreementStatus.RECOMMEND_APPROVAL },
     });
-    await createHistory(
+    const historyId = await createHistory(
       agreementId,
       userId,
       AgreementStatus.RECOMMEND_APPROVAL,
       comment,
       tx,
     );
+    await addJobToEmailQueue({
+      notificationType: Notification.CREDIT_AGREEMENT,
+      historyId,
+    });
   });
   return getSuccessActionResponse();
 };
@@ -279,13 +286,17 @@ export const returnToAnalyst = async (
       where: { id: agreementId },
       data: { status: AgreementStatus.RETURNED_TO_ANALYST },
     });
-    await createHistory(
+    const historyId = await createHistory(
       agreementId,
       userId,
       AgreementStatus.RETURNED_TO_ANALYST,
       comment,
       tx,
     );
+    await addJobToEmailQueue({
+      notificationType: Notification.CREDIT_AGREEMENT,
+      historyId,
+    });
   });
   return getSuccessActionResponse();
 };
@@ -340,13 +351,17 @@ export const issueAgreement = async (
         status: AgreementStatus.ISSUED,
       },
     });
-    await createHistory(
+    const historyId = await createHistory(
       agreementId,
       userId,
       AgreementStatus.ISSUED,
       comment,
       tx,
     );
+    await addJobToEmailQueue({
+      notificationType: Notification.CREDIT_AGREEMENT,
+      historyId,
+    });
   });
   return getSuccessActionResponse();
 };

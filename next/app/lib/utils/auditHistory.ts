@@ -7,6 +7,7 @@ export const getStatusVariant = (
     | "creditApplication"
     | "myr"
     | "penaltyCredits"
+    | "reassessment"
     | "transfer"
     | "zevModel",
   status: string,
@@ -63,6 +64,7 @@ export const processAuditHistories = (
     | "creditApplication"
     | "myr"
     | "penaltyCredits"
+    | "reassessment"
     | "transfer"
     | "zevModel",
   params: ProcessAuditHistoriesParams,

@@ -1055,13 +1055,17 @@ export const submitReassessment = async (
         status: ReassessmentStatus.SUBMITTED_TO_DIRECTOR,
       },
     });
-    await createReassessmentHistory(
+    const historyId = await createReassessmentHistory(
       reassessmentId,
       userId,
       ReassessmentStatus.SUBMITTED_TO_DIRECTOR,
       comment,
       tx,
     );
+    await addJobToEmailQueue({
+      notificationType: Notification.REASSESSMENT,
+      historyId,
+    });
   });
   return getSuccessActionResponse();
 };
@@ -1096,13 +1100,17 @@ export const returnReassessment = async (
         status: ReassessmentStatus.RETURNED_TO_ANALYST,
       },
     });
-    await createReassessmentHistory(
+    const historyId = await createReassessmentHistory(
       reassessmentId,
       userId,
       ReassessmentStatus.RETURNED_TO_ANALYST,
       comment,
       tx,
     );
+    await addJobToEmailQueue({
+      notificationType: Notification.REASSESSMENT,
+      historyId,
+    });
   });
   return getSuccessActionResponse();
 };
@@ -1147,13 +1155,17 @@ export const issueReassessment = async (
         status: ReassessmentStatus.ISSUED,
       },
     });
-    await createReassessmentHistory(
+    const historyId = await createReassessmentHistory(
       reassessment.id,
       userId,
       ReassessmentStatus.ISSUED,
       comment,
       tx,
     );
+    await addJobToEmailQueue({
+      notificationType: Notification.REASSESSMENT,
+      historyId,
+    });
   });
   return getSuccessActionResponse();
 };
@@ -1390,13 +1402,17 @@ export const submitSupplementaryToGovernment = async (
         status: ModelYearReportStatus.SUBMITTED_TO_GOVERNMENT,
       },
     });
-    await createSupplementaryHistory(
+    const historyId = await createSupplementaryHistory(
       supplementaryId,
       userId,
       ModelYearReportStatus.SUBMITTED_TO_GOVERNMENT,
       comment,
       tx,
     );
+    await addJobToEmailQueue({
+      notificationType: Notification.SUPPLEMENTARY_REPORT,
+      historyId,
+    });
   });
   return getSuccessActionResponse();
 };
@@ -1442,13 +1458,17 @@ export const returnSupplementaryToSupplier = async (
         status: ModelYearReportStatus.RETURNED_TO_SUPPLIER,
       },
     });
-    await createSupplementaryHistory(
+    const historyId = await createSupplementaryHistory(
       suppId,
       userId,
       ModelYearReportStatus.RETURNED_TO_SUPPLIER,
       comment,
       tx,
     );
+    await addJobToEmailQueue({
+      notificationType: Notification.SUPPLEMENTARY_REPORT,
+      historyId,
+    });
   });
   return getSuccessActionResponse();
 };
@@ -1542,13 +1562,17 @@ export const submitSupplementaryToDirector = async (
         status: ModelYearReportStatus.SUBMITTED_TO_DIRECTOR,
       },
     });
-    await createSupplementaryHistory(
+    const historyId = await createSupplementaryHistory(
       suppId,
       userId,
       ModelYearReportStatus.SUBMITTED_TO_DIRECTOR,
       comment,
       tx,
     );
+    await addJobToEmailQueue({
+      notificationType: Notification.SUPPLEMENTARY_REPORT,
+      historyId,
+    });
   });
   return getSuccessActionResponse();
 };
@@ -1582,13 +1606,17 @@ export const returnSupplementaryToAnalyst = async (
         status: ModelYearReportStatus.RETURNED_TO_ANALYST,
       },
     });
-    await createSupplementaryHistory(
+    const historyId = await createSupplementaryHistory(
       suppId,
       userId,
       ModelYearReportStatus.RETURNED_TO_ANALYST,
       comment,
       tx,
     );
+    await addJobToEmailQueue({
+      notificationType: Notification.SUPPLEMENTARY_REPORT,
+      historyId,
+    });
   });
   return getSuccessActionResponse();
 };
@@ -1647,13 +1675,17 @@ export const assessSupplementary = async (
         status: ModelYearReportStatus.ASSESSED,
       },
     });
-    await createSupplementaryHistory(
+    const historyId = await createSupplementaryHistory(
       suppId,
       userId,
       ModelYearReportStatus.ASSESSED,
       comment,
       tx,
     );
+    await addJobToEmailQueue({
+      notificationType: Notification.SUPPLEMENTARY_REPORT,
+      historyId,
+    });
   });
   return getSuccessActionResponse();
 };

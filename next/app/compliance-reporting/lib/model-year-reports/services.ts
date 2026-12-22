@@ -43,14 +43,6 @@ import { AdjustmentPayload, NvValues } from "./actions";
 import { getObjectAsBuffer } from "@/app/lib/services/s3";
 import { getModelYearEnumsToStringsMap } from "@/app/lib/utils/enumMaps";
 import { getCaRecordOnOrBeforeCd } from "@/app/zev-unit-activities/lib/credit-applications/utilsServer";
-import { getZevAndIceCounts, parseMyr } from "./utils";
-
-export const getReportZevAndIceCounts = async (objectName: string) => {
-  const buffer = await getObjectAsBuffer(objectName);
-  const workbook = new Excel.Workbook();
-  await workbook.xlsx.load(buffer);
-  return getZevAndIceCounts(parseMyr(workbook).zevAndIceCounts);
-};
 
 export const getSupplierDetails = async (organizationId: number) => {
   const organization = await prisma.organization.findUniqueOrThrow({
@@ -440,7 +432,7 @@ export const createReassessmentHistory = async (
   transactionClient?: TransactionClient,
 ) => {
   const client = transactionClient ?? prisma;
-  await client.reassessmentHistory.create({
+  const { id } = await client.reassessmentHistory.create({
     data: {
       reassessmentId,
       userId,
@@ -448,6 +440,7 @@ export const createReassessmentHistory = async (
       comment,
     },
   });
+  return id;
 };
 
 // returns myrId if non-legacy reassessment,
@@ -544,7 +537,7 @@ export const createSupplementaryHistory = async (
   transactionClient?: TransactionClient,
 ) => {
   const client = transactionClient ?? prisma;
-  await client.supplementaryReportHistory.create({
+  const { id } = await client.supplementaryReportHistory.create({
     data: {
       supplementaryReportId,
       userId,
@@ -552,6 +545,7 @@ export const createSupplementaryHistory = async (
       comment,
     },
   });
+  return id;
 };
 
 // returns myrId if non-legacy supplementary,

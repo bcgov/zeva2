@@ -1,6 +1,6 @@
 import { getUserInfo } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { Idp } from "@/prisma/generated/enums";
+import { Idp, Notification } from "@/prisma/generated/enums";
 import { UserModel, UserWhereInput } from "@/prisma/generated/models";
 
 export type UserWithOrgName = Omit<UserModel, "idpSub"> & {

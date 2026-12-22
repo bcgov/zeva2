@@ -11,7 +11,7 @@ export const createHistory = async (
   transactionClient?: TransactionClient,
 ) => {
   const client = transactionClient ?? prisma;
-  await client.agreementHistory.create({
+  const { id } = await client.agreementHistory.create({
     data: {
       agreementId,
       userId,
@@ -19,6 +19,7 @@ export const createHistory = async (
       comment,
     },
   });
+  return id;
 };
 
 export const createAttachments = async (
