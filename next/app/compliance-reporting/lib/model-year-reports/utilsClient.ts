@@ -377,12 +377,12 @@ export const generateAssessment = async (
     assessmentData.currentTransactions,
     helpingMaps,
   );
-  (writeDebits(
+  writeDebits(
     sheets.debitsSheet,
     assessmentData.currentTransactions,
     helpingMaps,
-  ),
-    writeAdjustments(sheets.adjustmentsSheet, adjustments, helpingMaps));
+  );
+  writeAdjustments(sheets.adjustmentsSheet, adjustments, helpingMaps);
   writeOffsetsAndTransfersAway(
     sheets.offsetsAndTransfersAwaySheet,
     assessmentData.offsets,

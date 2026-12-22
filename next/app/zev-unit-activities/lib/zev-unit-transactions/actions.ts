@@ -19,7 +19,8 @@ import {
   SerializedZevUnitBalanceRecord,
   SerializedZevUnitTransaction,
 } from "./constants";
-import { getReportableBalanceABU } from "./data";
+import { getEndingBalances } from "@/app/lib/services/balance";
+import { getBalance, getSummedBalances } from "@/lib/utils/zevUnit";
 
 export const getTransactionsByComplianceYear = async (
   organizationId: number,
@@ -98,9 +99,65 @@ export const getEndingBalance = async (
   return getDataActionResponse(recordsToReturn);
 };
 
-export const getReportableBalanceABUForSupplierUser = async () => {
-  const { userOrgId } = await getUserInfo();
-  return await getReportableBalanceABU(userOrgId);
+export const getReportableBalanceABUByCy = async (
+  complianceYear: ModelYear,
+  orgId?: number,
+) => {
+  const { userIsGov, userOrgId } = await getUserInfo();
+  let orgIdToUse;
+  if (userIsGov) {
+    orgIdToUse = orgId;
+  } else {
+    orgIdToUse = userOrgId;
+  }
+  if (!orgIdToUse) {
+    throw new Error("Unexpected Error!");
+  }
+  const endingBalances = await prisma.zevUnitEndingBalance.findMany({
+    where: {
+      organizationId: orgIdToUse,
+    },
+    select: {
+      complianceYear: true,
+    },
+    orderBy: [{ complianceYear: "desc" }],
+  });
+  let mostRecentEndingBalanceBeforeCy;
+  for (const balance of endingBalances) {
+    if (balance.complianceYear < complianceYear) {
+      mostRecentEndingBalanceBeforeCy = balance.complianceYear;
+      break;
+    }
+  }
+  const { openUpperBound: ltDate } = getCompliancePeriod(complianceYear);
+  if (mostRecentEndingBalanceBeforeCy) {
+    const { openUpperBound: gteDate } = getCompliancePeriod(
+      mostRecentEndingBalanceBeforeCy,
+    );
+    const endingBalances = await getEndingBalances(
+      orgIdToUse,
+      mostRecentEndingBalanceBeforeCy,
+    );
+    const transactions = await prisma.zevUnitTransaction.findMany({
+      where: {
+        organizationId: orgIdToUse,
+        timestamp: {
+          gte: gteDate,
+          lt: ltDate,
+        },
+      },
+    });
+    return getSummedBalances(getBalance(endingBalances, transactions));
+  }
+  const transactions = await prisma.zevUnitTransaction.findMany({
+    where: {
+      organizationId: orgIdToUse,
+      timestamp: {
+        lt: ltDate,
+      },
+    },
+  });
+  return getSummedBalances(getBalance([], transactions));
 };
 
 export const getComplianceBounds = async (

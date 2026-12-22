@@ -1,6 +1,6 @@
 "use client";
 
-import { Dispatch, SetStateAction, useCallback, useMemo } from "react";
+import { Dispatch, JSX, SetStateAction, useCallback, useMemo } from "react";
 import { Button } from "@/app/lib/components";
 import { Dropdown } from "@/app/lib/components/inputs";
 import {
@@ -19,6 +19,8 @@ import {
   ZevClass,
 } from "@/prisma/generated/enums";
 import { ZevUnitRecord } from "@/lib/utils/zevUnit";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
 
 export type Adjustment = Record<keyof ZevUnitRecord, string>;
 
@@ -51,6 +53,10 @@ export const Adjustments = (props: {
       enumsToStrings: getModelYearEnumsToStringsMap(),
       stringsToEnums: getStringsToModelYearsEnumsMap(),
     };
+  }, []);
+
+  const headerClasses = useMemo(() => {
+    return "px-4 py-3 border-b border-dividerMedium font-bold text-sm";
   }, []);
 
   const addAdjustment = useCallback(() => {
@@ -94,105 +100,131 @@ export const Adjustments = (props: {
     [],
   );
 
+  const entries = useMemo(() => {
+    const result: JSX.Element[] = [];
+    const cellClasses = "px-4 py-3 text-sm";
+    for (const [index, adjustment] of props.adjustments.entries()) {
+      const borderClasses =
+        index === props.adjustments.length - 1
+          ? ""
+          : "border-b border-dividerMedium";
+      const backgroundClasses = "bg-infoBG";
+      result.push(
+        <div
+          key={`${index}-zc`}
+          className={`${cellClasses} ${borderClasses} ${backgroundClasses}`}
+        >
+          <Dropdown
+            options={Object.keys(zevClassesMaps.stringsToEnums).map((zc) => ({
+              value: zc,
+              label: zc,
+            }))}
+            value={adjustment.zevClass}
+            onChange={(value) =>
+              handleAdjustmentChange(index, "zevClass", value)
+            }
+            disabled={props.disabled}
+          />
+        </div>,
+        <div
+          key={`${index}-my`}
+          className={`${cellClasses} ${borderClasses} ${backgroundClasses}`}
+        >
+          <Dropdown
+            options={Object.entries(modelYearsMaps.stringsToEnums)
+              .filter(
+                ([_key, value]) =>
+                  value &&
+                  value >= ModelYear.MY_2019 &&
+                  value <= ModelYear.MY_2035,
+              )
+              .map(([key]) => ({
+                value: key,
+                label: key,
+              }))}
+            value={adjustment.modelYear}
+            onChange={(value) =>
+              handleAdjustmentChange(index, "modelYear", value)
+            }
+            disabled={props.disabled}
+          />
+        </div>,
+        <div
+          key={`${index}-nou`}
+          className={`${cellClasses} ${borderClasses} ${backgroundClasses}`}
+        >
+          <input
+            type="text"
+            id="numberOfUnits"
+            value={adjustment.numberOfUnits}
+            onChange={(e) =>
+              handleAdjustmentChange(index, "numberOfUnits", e.target.value)
+            }
+            disabled={props.disabled}
+          />
+        </div>,
+        <div
+          key={`${index}-delete`}
+          className={`${cellClasses} ${borderClasses} ${backgroundClasses}`}
+        >
+          {props.disabled ? (
+            <FontAwesomeIcon icon={faTrash} className="text-gray-500" />
+          ) : (
+            <FontAwesomeIcon
+              icon={faTrash}
+              className="text-primaryRed cursor-pointer"
+              onClick={() => removeAdjustment(index)}
+            />
+          )}
+        </div>,
+      );
+    }
+    return result;
+  }, [
+    props.adjustments,
+    props.disabled,
+    handleAdjustmentChange,
+    zevClassesMaps,
+    modelYearsMaps,
+  ]);
+
   return (
-    <>
-      <table>
-        <thead>
-          <tr>
-            <th className="border border-gray-300">Type</th>
-            <th className="border border-gray-300">ZEV Class</th>
-            <th className="border border-gray-300">Model Year</th>
-            <th className="border border-gray-300">Number of Units</th>
-          </tr>
-        </thead>
-        <tbody>
-          {props.adjustments.map((adjustment, index) => (
-            <tr key={index}>
-              <td className="border border-gray-300 p-2">
-                <Dropdown
-                  options={Object.keys(balanceTypesMaps.stringsToEnums).map(
-                    (balanceType) => ({
-                      value: balanceType,
-                      label: balanceType,
-                    }),
-                  )}
-                  value={adjustment.type}
-                  onChange={(value) => {
-                    handleAdjustmentChange(index, "type", value);
-                  }}
-                  disabled={props.disabled}
-                />
-              </td>
-              <td className="border border-gray-300 p-2">
-                <Dropdown
-                  options={Object.keys(zevClassesMaps.stringsToEnums).map(
-                    (zc) => ({
-                      value: zc,
-                      label: zc,
-                    }),
-                  )}
-                  value={adjustment.zevClass}
-                  onChange={(value) =>
-                    handleAdjustmentChange(index, "zevClass", value)
-                  }
-                  disabled={props.disabled}
-                />
-              </td>
-              <td className="border border-gray-300 p-2">
-                <Dropdown
-                  options={Object.entries(modelYearsMaps.stringsToEnums)
-                    .filter(
-                      ([_key, value]) =>
-                        value &&
-                        value >= ModelYear.MY_2019 &&
-                        value <= ModelYear.MY_2035,
-                    )
-                    .map(([key]) => ({
-                      value: key,
-                      label: key,
-                    }))}
-                  value={adjustment.modelYear}
-                  onChange={(value) =>
-                    handleAdjustmentChange(index, "modelYear", value)
-                  }
-                  disabled={props.disabled}
-                />
-              </td>
-              <td className="border border-gray-300">
-                <input
-                  type="text"
-                  id="numberOfUnits"
-                  value={adjustment.numberOfUnits}
-                  onChange={(e) =>
-                    handleAdjustmentChange(
-                      index,
-                      "numberOfUnits",
-                      e.target.value,
-                    )
-                  }
-                  disabled={props.disabled}
-                />
-              </td>
-              <td>
-                <Button
-                  variant="danger"
-                  onClick={() => removeAdjustment(index)}
-                  disabled={props.disabled}
-                >
-                  Delete
-                </Button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <Button
-        variant="secondary"
-        onClick={addAdjustment}
-        disabled={props.disabled}
-      >
-        {props.type === "myr" ? "Add Suggested Adjustment" : "Add Adjustment"}
-      </Button>
-    </>
+    <div className="flex flex-col border border-dividerMedium rounded">
+      <h2 className="px-5 py-4 font-bold text-xl bg-disabledBG">Adjustments</h2>
+      <div className="flex flex-col gap-5 p-5">
+        {entries.length === 0 ? (
+          <div className="flex flex-row justify-start">
+            <Button
+              variant="secondary"
+              icon={<FontAwesomeIcon icon={faPlus} />}
+              onClick={addAdjustment}
+              disabled={props.disabled}
+            >
+              Add a Line
+            </Button>
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-4 border border-dividerMedium rounded">
+              <div className={headerClasses}>ZEV Class</div>
+              <div className={headerClasses}>Model Year</div>
+              <div className={headerClasses}>Number of Units</div>
+              <div className={headerClasses}>Delete</div>
+              {entries}
+            </div>
+            <div className="flex flex-row justify-start">
+              <Button
+                variant="secondary"
+                icon={<FontAwesomeIcon icon={faPlus} />}
+                onClick={addAdjustment}
+                disabled={props.disabled}
+              >
+                Add a Line
+              </Button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
   );
 };

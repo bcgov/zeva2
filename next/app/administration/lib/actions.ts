@@ -2,7 +2,7 @@
 
 import { getUserInfo } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { Idp, Role } from "@/prisma/generated/enums";
+import { Idp, Notification, Role } from "@/prisma/generated/enums";
 import { UserModel } from "@/prisma/generated/models";
 import { userIsAdmin } from "./utilsServer";
 import {
@@ -13,7 +13,11 @@ import {
   getSuccessActionResponse,
 } from "@/app/lib/utils/actionResponse";
 import { orgIsGovernment } from "./services";
-import { validateRoles } from "./utils";
+import {
+  getNotificationOptions,
+  getRequiredNotifications,
+  validateRoles,
+} from "./utils";
 import { revalidatePath } from "next/cache";
 
 export type UserPayload = Omit<
@@ -23,7 +27,7 @@ export type UserPayload = Omit<
 
 export const updateUser = async (
   id: number,
-  data: Omit<UserPayload, "role">,
+  data: Omit<UserPayload, "roles">,
 ): Promise<ErrorOrSuccessActionResponse> => {
   const isAdmin = await userIsAdmin();
   if (!isAdmin) {
@@ -81,12 +85,18 @@ export async function createUser(
     }
     return getErrorActionResponse("Invalid Role detected!");
   }
+  const requiredNotifications = getRequiredNotifications(orgIsGov, roles);
   let idp: Idp = Idp.BCEID_BUSINESS;
   if (orgIsGov) {
     idp = Idp.AZURE_IDIR;
   }
   const createdUser = await prisma.user.create({
-    data: { ...data, idp, idpSub: null },
+    data: {
+      ...data,
+      idp,
+      idpSub: null,
+      notifications: [...requiredNotifications],
+    },
   });
   return getDataActionResponse<number>(createdUser.id);
 }
@@ -113,6 +123,7 @@ export const updateRoles = async (
         },
       },
       roles: true,
+      notifications: true,
     },
   });
   if (!user) {
@@ -133,13 +144,28 @@ export const updateRoles = async (
   } else {
     return getDataActionResponse(user.roles);
   }
+  const userInQuestionIsGov = user.organization.isGovernment;
   try {
-    validateRoles(newRoles, user.organization.isGovernment);
+    validateRoles(newRoles, userInQuestionIsGov);
   } catch (e) {
     if (e instanceof Error) {
       return getErrorActionResponse(e.message);
     }
     return getErrorActionResponse("Invalid Role detected!");
+  }
+  const notificationOptions = getNotificationOptions(
+    userInQuestionIsGov,
+    newRoles,
+  );
+  const requiredNotifications = getRequiredNotifications(
+    userInQuestionIsGov,
+    newRoles,
+  );
+  const newNotifications: Set<Notification> = new Set(requiredNotifications);
+  for (const notification of user.notifications) {
+    if (notificationOptions.includes(notification)) {
+      newNotifications.add(notification);
+    }
   }
   const updatedUser = await prisma.user.update({
     where: {
@@ -147,8 +173,29 @@ export const updateRoles = async (
     },
     data: {
       roles: newRoles,
+      notifications: [...newNotifications],
     },
   });
   revalidatePath("/", "layout");
   return getDataActionResponse(updatedUser.roles);
+};
+
+export const saveEmailSubscriptions = async (
+  subscriptions: Set<Notification>,
+): Promise<ErrorOrSuccessActionResponse> => {
+  const { userId, userIsGov, userRoles } = await getUserInfo();
+  const notifications = [...subscriptions];
+  const notificationOptions = getNotificationOptions(userIsGov, userRoles);
+  const requiredNotifications = getRequiredNotifications(userIsGov, userRoles);
+  if (
+    notifications.some((n) => !notificationOptions.includes(n)) ||
+    requiredNotifications.some((n) => !notifications.includes(n))
+  ) {
+    return getErrorActionResponse("Invalid Action!");
+  }
+  await prisma.user.update({
+    where: { id: userId },
+    data: { notifications },
+  });
+  return getSuccessActionResponse();
 };
