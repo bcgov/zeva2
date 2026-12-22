@@ -12,7 +12,7 @@ const connection: ConnectionOptions = {
       ? { rejectUnauthorized: false }
       : undefined,
   // please see the "Reconnect on error" section of https://ioredis.readthedocs.io/en/latest/README/
-  reconnectOnError: (err) => {
+  reconnectOnError: (err: Error) => {
     const targetError = "READONLY";
     if (err.message.slice(0, targetError.length) === targetError) {
       // Only reconnect when the error starts with "READONLY"
