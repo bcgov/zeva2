@@ -20,7 +20,6 @@ import {
   getStringsToVehicleClassCodeEnumsMap,
 } from "@/app/lib/utils/enumMaps";
 import { Dropzone } from "@/app/lib/components/Dropzone";
-import { FileWithPath } from "react-dropzone";
 import { Button, StatusBanner } from "@/app/lib/components";
 import { Dropdown } from "@/app/lib/components/inputs";
 import { Attachment, AttachmentDownload } from "@/app/lib/constants/attachment";
@@ -47,7 +46,7 @@ export const VehicleForm = (props: {
   const [responsiveError, setResponsiveError] = useState<string>("");
   const [error, setError] = useState<string>("");
   const [formData, setFormData] = useState<VehicleFormData>({});
-  const [files, setFiles] = useState<FileWithPath[]>([]);
+  const [files, setFiles] = useState<File[]>([]);
   const modelYearsMap = useMemo(() => {
     return getStringsToModelYearsEnumsMap();
   }, []);

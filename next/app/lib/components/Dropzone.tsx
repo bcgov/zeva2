@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, Dispatch, SetStateAction, useMemo } from "react";
-import { useDropzone, FileWithPath } from "react-dropzone";
+import { useDropzone } from "react-dropzone";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowUpFromBracket,
@@ -9,16 +9,16 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 
 export const Dropzone = (props: {
-  files: FileWithPath[];
-  setFiles: Dispatch<SetStateAction<FileWithPath[]>>;
+  files: File[];
+  setFiles: Dispatch<SetStateAction<File[]>>;
   maxNumberOfFiles: number;
   disabled: boolean;
   allowedFileTypes?: Record<string, string[]>;
-  handleDrop?: (acceptedFiles: FileWithPath[]) => void;
-  handleRemove?: (file: FileWithPath) => void;
+  handleDrop?: (acceptedFiles: File[]) => void;
+  handleRemove?: (file: File) => void;
 }) => {
   const onDrop = useCallback(
-    (acceptedFiles: FileWithPath[]) => {
+    (acceptedFiles: File[]) => {
       props.setFiles((prev) => {
         const oldLength = prev.length;
         const newLength = oldLength + acceptedFiles.length;
@@ -51,7 +51,7 @@ export const Dropzone = (props: {
   });
 
   const removeFile = useCallback(
-    (fileToRemove: FileWithPath) => {
+    (fileToRemove: File) => {
       props.setFiles((prev) => {
         return prev.filter((file) => file !== fileToRemove);
       });
