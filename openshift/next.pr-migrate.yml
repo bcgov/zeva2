@@ -81,7 +81,6 @@ objects:
                   exec npm run migrate
               resources:
                 requests:
-                  cpu: 100m
-                  memory: 256Mi
-                limits:
-                  memory: 1Gi
+                  cpu: 20m
+                  memory: 100Mi
+
