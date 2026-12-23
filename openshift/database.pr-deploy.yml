@@ -90,7 +90,7 @@ objects:
                   mountPath: /var/run/postgresql
               resources:
                 requests:
-                  cpu: 50m
+                  cpu: 20m
                   memory: 100Mi
               securityContext:
                 allowPrivilegeEscalation: false
