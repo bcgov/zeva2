@@ -46,7 +46,7 @@ jobs:
 
       - name: Upload Trivy scan results to GitHub Security tab (PR)
         if: always() && github.event_name == 'pull_request'
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: "trivy"
           sarif_file: "trivy-results.sarif"
@@ -55,7 +55,7 @@ jobs:
 
       - name: Upload Trivy scan results to GitHub Security tab
         if: always() && github.event_name != 'pull_request'
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: "trivy"
           sarif_file: "trivy-results.sarif"
@@ -74,7 +74,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: "26"
           cache: "npm"
@@ -104,6 +104,6 @@ jobs:
     runs-on: ubuntu-slim
     timeout-minutes: 1
     steps:
-      - uses: bcgov/actions/workflow-results@acc058abf85bb183dad21b839a92a40a4ff47af3 # v0.14.0
+      - uses: bcgov/actions/workflow-results@32a9fac5afe745cca5b5ea52daf84261eaadf4b4 # v0.17.1
         with:
           needs: ${{ toJson(needs) }}
