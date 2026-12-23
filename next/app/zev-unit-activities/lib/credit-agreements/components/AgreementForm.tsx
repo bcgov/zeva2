@@ -23,7 +23,6 @@ import {
 } from "@/prisma/generated/enums";
 import { getAgreementTypeEnumsToStringsMap } from "@/app/lib/utils/enumMaps";
 import { Dropzone } from "@/app/lib/components/Dropzone";
-import { FileWithPath } from "react-dropzone";
 import { Button } from "@/app/lib/components";
 import { Dropdown } from "@/app/lib/components/inputs";
 import { Attachment, AttachmentDownload } from "@/app/lib/constants/attachment";
@@ -70,7 +69,7 @@ export const AgreementForm = (props: NewProps | SavedProps) => {
   const [date, setDate] = useState<string>();
   const [content, setContent] = useState<AgreementContentRecord[]>([]);
   const [orgsMap, setOrgsMap] = useState<Partial<Record<number, string>>>();
-  const [files, setFiles] = useState<FileWithPath[]>([]);
+  const [files, setFiles] = useState<File[]>([]);
 
   const typeOptions = useMemo(() => {
     const map = getAgreementTypeEnumsToStringsMap();

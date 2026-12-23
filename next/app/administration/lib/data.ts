@@ -75,15 +75,3 @@ export async function getUser(id: number) {
     include,
   });
 }
-
-export const getUserNotifications = async (): Promise<Notification[]> => {
-  const { userId } = await getUserInfo();
-  if (userId < 0) {
-    return [];
-  }
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { notifications: true },
-  });
-  return user?.notifications ?? [];
-};

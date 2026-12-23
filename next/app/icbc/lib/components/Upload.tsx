@@ -7,12 +7,11 @@ import { useRouter } from "next/navigation";
 import { createIcbcFile, getPutObjectData } from "../actions";
 import { Routes } from "@/app/lib/constants";
 import { Button } from "@/app/lib/components";
-import { FileWithPath } from "react-dropzone";
 
 export const Upload = () => {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [files, setFiles] = useState<FileWithPath[]>([]);
+  const [files, setFiles] = useState<File[]>([]);
   const [datestring, setDatestring] = useState<string>("");
   const [error, setError] = useState<string>("");
 
