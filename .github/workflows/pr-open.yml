@@ -31,7 +31,7 @@ jobs:
             context: next
             file: next/Dockerfile-Bullmq-Openshift
     steps:
-      - uses: bcgov/actions/builder@32a9fac5afe745cca5b5ea52daf84261eaadf4b4 # v0.17.1
+      - uses: bcgov/actions/builder@4e1b94f9b87caa951ea18ff325024fd144b97c12 # v1.0.0
         with:
           package: ${{ matrix.package }}
           context: ${{ matrix.context }}
@@ -59,7 +59,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Deploy database
         if: matrix.service == 'database'
-        uses: bcgov/actions-openshift/deployer@4f90febac02688f457ab02f1b596aa069a118280 # v0.13.0
+        uses: bcgov/actions-openshift/deployer@3005fc32a76ba3751ea3ab29e3fb731cafbeb40e # v1.0.0
         with:
           file: ${{ matrix.file }}
           oc_namespace: ${{ vars.OC_NAMESPACE }}
@@ -71,7 +71,7 @@ jobs:
             -p NAME="zeva2"
       - name: Deploy Redis
         if: matrix.service == 'redis'
-        uses: bcgov/actions-openshift/deployer@4f90febac02688f457ab02f1b596aa069a118280 # v0.13.0
+        uses: bcgov/actions-openshift/deployer@3005fc32a76ba3751ea3ab29e3fb731cafbeb40e # v1.0.0
         with:
           file: ${{ matrix.file }}
           oc_namespace: ${{ vars.OC_NAMESPACE }}
@@ -89,7 +89,7 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: bcgov/actions-openshift/oc-runner@4f90febac02688f457ab02f1b596aa069a118280 # v0.13.0
+      - uses: bcgov/actions-openshift/oc-runner@3005fc32a76ba3751ea3ab29e3fb731cafbeb40e # v1.0.0
         env:
           MIGRATION_ZONE: pr-${{ github.event.number }}
           MIGRATION_IMAGE_TAG: ${{ github.event.pull_request.head.sha }}
@@ -135,7 +135,7 @@ jobs:
             echo "vault_role=${namespaceplate}-nonprod"
             echo "vault_service_account=${namespaceplate}-vault"
           } >> "$GITHUB_OUTPUT"
-      - uses: bcgov/actions-openshift/deployer@4f90febac02688f457ab02f1b596aa069a118280 # v0.13.0
+      - uses: bcgov/actions-openshift/deployer@3005fc32a76ba3751ea3ab29e3fb731cafbeb40e # v1.0.0
         with:
           file: ${{ matrix.file }}
           oc_namespace: ${{ vars.OC_NAMESPACE }}
@@ -158,7 +158,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: bcgov/actions-openshift/oc-runner@4f90febac02688f457ab02f1b596aa069a118280 # v0.13.0
+      - uses: bcgov/actions-openshift/oc-runner@3005fc32a76ba3751ea3ab29e3fb731cafbeb40e # v1.0.0
         env:
           PR_NUMBER: ${{ github.event.number }}
         with:
@@ -239,7 +239,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Post Deploy Links
-        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
+        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
         with:
           header: pr-deployment-links
           message: |
@@ -254,6 +254,6 @@ jobs:
     runs-on: ubuntu-slim
     timeout-minutes: 1
     steps:
-      - uses: bcgov/actions/workflow-results@32a9fac5afe745cca5b5ea52daf84261eaadf4b4 # v0.17.1
+      - uses: bcgov/actions/workflow-results@4e1b94f9b87caa951ea18ff325024fd144b97c12 # v1.0.0
         with:
           needs: ${{ toJson(needs) }}
