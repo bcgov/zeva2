@@ -83,8 +83,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Generate Prisma Client
-        run: npm run generate-prisma-client
+      - name: Generate Prisma Clients
+        run: npm run generate-prisma-client && npm run generate-old-prisma-client
 
       # - name: Run lint
       #   run: npm run lint
