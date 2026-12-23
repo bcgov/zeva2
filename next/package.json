@@ -30,7 +30,7 @@
     "@prisma/client": "7.10.1",
     "@tanstack/react-table": "8.21.3",
     "axios": "1.22.0",
-    "bullmq": "6.7.14",
+    "bullmq": "6.7.15",
     "decimal.js": "10.6.0",
     "exceljs": "4.4.0",
     "ioredis": "6.2.0",
