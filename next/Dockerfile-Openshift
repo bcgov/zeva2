@@ -1,4 +1,4 @@
-FROM docker.io/library/node:26.15.0 AS base
+FROM docker.io/library/node:26.15.1 AS base
 
 WORKDIR /next
 
